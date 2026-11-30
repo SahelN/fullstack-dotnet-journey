@@ -41,6 +41,24 @@ namespace MovieApi.Migrations
                     b.ToTable("Actors");
                 });
 
+            modelBuilder.Entity("MovieApi.Models.Director", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Directors");
+                });
+
             modelBuilder.Entity("MovieApi.Models.Genre", b =>
                 {
                     b.Property<int>("Id")
@@ -66,6 +84,9 @@ namespace MovieApi.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("DirectorId")
+                        .HasColumnType("int");
+
                     b.Property<int>("Duration")
                         .HasColumnType("int");
 
@@ -80,6 +101,8 @@ namespace MovieApi.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DirectorId");
 
                     b.HasIndex("GenreId");
 
@@ -168,9 +191,16 @@ namespace MovieApi.Migrations
 
             modelBuilder.Entity("MovieApi.Models.Movie", b =>
                 {
+                    b.HasOne("MovieApi.Models.Director", "Director")
+                        .WithMany("Movies")
+                        .HasForeignKey("DirectorId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("MovieApi.Models.Genre", "Genre")
                         .WithMany("Movies")
                         .HasForeignKey("GenreId");
+
+                    b.Navigation("Director");
 
                     b.Navigation("Genre");
                 });
@@ -219,6 +249,11 @@ namespace MovieApi.Migrations
             modelBuilder.Entity("MovieApi.Models.Actor", b =>
                 {
                     b.Navigation("MovieActors");
+                });
+
+            modelBuilder.Entity("MovieApi.Models.Director", b =>
+                {
+                    b.Navigation("Movies");
                 });
 
             modelBuilder.Entity("MovieApi.Models.Genre", b =>

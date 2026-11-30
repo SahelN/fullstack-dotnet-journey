@@ -5,6 +5,8 @@ public class Movie
     public string Title { get; set; } = string.Empty;
     public int? Year { get; set; }      
     public int Duration { get; set; } // minuter
+    public int? DirectorId { get; set; }
+    public Director? Director { get; set; }
     public int? GenreId { get; set; } // FK
     public Genre? Genre { get; set; } // navigation
     public MovieDetails? MovieDetails { get; set; } // navigation
