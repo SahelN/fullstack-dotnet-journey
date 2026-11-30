@@ -11,6 +11,7 @@ public class MovieContext(DbContextOptions<MovieContext> options) : DbContext(op
     public DbSet<Actor> Actors { get; set; } = default!;
     public DbSet<MovieActor> MovieActors { get; set; } = default!;
     public DbSet<Director> Directors { get; set; } = default!;
+    public DbSet<Country> Countries { get; set; } = default!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -44,6 +45,17 @@ public class MovieContext(DbContextOptions<MovieContext> options) : DbContext(op
 
         modelBuilder.Entity<Director>()
             .Property(d => d.Name)
+            .HasMaxLength(100);
+
+        // Movie M:1 Country
+        modelBuilder.Entity<Movie>()
+            .HasOne(m => m.Country)
+            .WithMany(c => c.Movies)
+            .HasForeignKey(m => m.CountryId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<Country>()
+            .Property(c => c.Name)
             .HasMaxLength(100);
     }
 }
