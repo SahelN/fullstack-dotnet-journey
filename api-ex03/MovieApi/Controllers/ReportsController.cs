@@ -17,11 +17,11 @@ public class ReportsController : ControllerBase
 
     //GET api/reports/movies/top5pergenre
     [HttpGet("movies/top5pergenre")]
-    public async Task<ActionResult<IEnumerable<MovieTop5PerGenreDto>>> GetMovieTop5PerGenre()
+    public async Task<ActionResult<IEnumerable<GenreMoviesDto>>> GetMovieTop5PerGenre()
     {
         var result = await _context.Genres
             .Where(g => g.Movies.Any(m => m.Reviews.Any()))
-            .Select(g => new MovieTop5PerGenreDto
+            .Select(g => new GenreMoviesDto
             {
                 Genre = g.Name,
                 Movies = g.Movies
