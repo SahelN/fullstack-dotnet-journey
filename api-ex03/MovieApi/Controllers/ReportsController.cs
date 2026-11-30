@@ -10,8 +10,8 @@ namespace MovieApi.Controllers;
 public class ReportsController : ControllerBase
 {
     private readonly MovieContext _context;
-    public ReportsController(MovieContext context) 
-    { 
+    public ReportsController(MovieContext context)
+    {
         _context = context;
     }
 
@@ -38,6 +38,26 @@ public class ReportsController : ControllerBase
                     .ToList()
             })
             .OrderBy(g => g.Genre)
+            .ToListAsync();
+
+        return Ok(result);
+    }
+
+    // GET /api/reports/movies/average-ratings
+    [HttpGet("movies/average-ratings")]
+    public async Task<ActionResult<IEnumerable<GenreAverageRatingDto>>> GetAverageRatingPerGenre()
+    {
+        var result = await _context.Genres
+            .Where(g => g.Movies.Any(m => m.Reviews.Any()))
+            .Select(g => new GenreAverageRatingDto
+            {
+                Genre = g.Name,
+                AverageRating = Math.Round(
+                g.Movies
+                    .SelectMany(m => m.Reviews)
+                    .Average(r => (double)r.Rating), 2)
+            })
+            .OrderByDescending(g => g.AverageRating)
             .ToListAsync();
 
         return Ok(result);
