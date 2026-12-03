@@ -1,1 +1,91 @@
-@MovieApi_HostAddress = http://localhost:5132
+@baseUrl = http://localhost:5132/api
+
+### ---------- Movies ----------
+
+### Get all movies
+# Expected: 200, list of seeded movies with genre name, 7 movies (id 1-7)
+GET {{baseUrl}}/movies
+Accept: application/json
+
+### Get movies filtered by genre
+# Expected: 200, only Crime movies: Reservoir Dogs, Pulp Fiction
+GET {{baseUrl}}/movies?genre=Crime
+Accept: application/json
+
+### Get movie details (Include: genre, details, actors, reviews)
+# Expected: 200, Reservoir Dogs, genre Crime, language English, budget 1200000, 3 actors, 2 reviews
+GET {{baseUrl}}/movies/1/details
+Accept: application/json
+
+### Create a movie
+# Expected: 201, Location header, movie with new id (8 or higher), genre Crime
+# @name createMovie
+POST {{baseUrl}}/movies
+Content-Type: application/json
+
+{
+  "title": "Safety Net Test Movie",
+  "year": 2020,
+  "duration": 120,
+  "genreId": 1
+}
+
+### Get the created movie
+# Expected: 200, Safety Net Test Movie, year 2020, duration 120, genre Crime
+GET {{baseUrl}}/movies/{{createMovie.response.body.$.id}}
+Accept: application/json
+
+### Delete the created movie
+# Expected: 204, no body
+DELETE {{baseUrl}}/movies/{{createMovie.response.body.$.id}}
+
+### ---------- Error cases ----------
+
+### Get movie that does not exist
+# Expected: 404
+GET {{baseUrl}}/movies/9999
+Accept: application/json
+
+### Create movie without title
+# Expected: 400, validation error for Title
+POST {{baseUrl}}/movies
+Content-Type: application/json
+
+{
+  "year": 2020,
+  "duration": 120,
+  "genreId": 1
+}
+
+### Create movie with genre that does not exist
+# Expected: 400, "Genre with id 9999 does not exist."
+POST {{baseUrl}}/movies
+Content-Type: application/json
+
+{
+  "title": "Movie With Bad Genre",
+  "year": 2020,
+  "duration": 120,
+  "genreId": 9999
+}
+
+### ---------- Actors ----------
+
+### Get all actors
+# Expected: 200, list of 16 actors
+GET {{baseUrl}}/actors
+Accept: application/json
+
+### ---------- Reviews ----------
+
+### Get reviews for a movie
+# Expected: 200, 2 reviews, first by Anna Berg, rating 5
+GET {{baseUrl}}/movies/1/reviews
+Accept: application/json
+
+### ---------- Reports ----------
+
+### Get popular genres
+# Expected: 200, Crime 2, Sci-Fi 2, Comedy 1, Action 1, Western 1
+GET {{baseUrl}}/reports/genres/popular
+Accept: application/json
