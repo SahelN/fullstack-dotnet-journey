@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using MovieApi.Data;
-using MovieApi.DTOs;
+using MovieData;
+using MovieCore.DTOs;
 
 namespace MovieApi.Controllers;
 

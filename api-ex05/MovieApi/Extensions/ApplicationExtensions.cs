@@ -1,5 +1,5 @@
-﻿using MovieApi.Data;
-using MovieApi.Data.Seed;
+﻿using MovieData;
+using MovieData.Seed;
 
 namespace MovieApi.Extensions;
 
