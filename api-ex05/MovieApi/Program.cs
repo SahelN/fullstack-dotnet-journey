@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using MovieData;
 using MovieApi.Extensions;
+using MovieCore.DomainContracts;
+using MovieData.Repositories;
 
 namespace MovieApi
 {
@@ -12,6 +14,7 @@ namespace MovieApi
             var connectionString = builder.Configuration.GetConnectionString("MovieContext") ?? throw new InvalidOperationException("Connection string 'MovieContext' not found.");
 
             builder.Services.AddDbContext<MovieContext>(options => options.UseSqlServer(connectionString));
+            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
             // Add services to the container.
 
