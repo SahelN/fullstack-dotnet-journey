@@ -81,6 +81,57 @@ Accept: application/json
 GET {{baseUrl}}/actors
 Accept: application/json
 
+### Create an actor
+# Expected: 201, new actor with id (17 or higher)
+# @name createActor
+POST {{baseUrl}}/actors
+Content-Type: application/json
+
+{
+  "name": "Safety Net Test Actor",
+  "birthYear": 1980
+}
+
+### Add actor to movie with role (first time)
+# Expected: 201, actorId = new id, name Safety Net Test Actor, role Test Role
+POST {{baseUrl}}/movies/7/actors
+Content-Type: application/json
+
+{
+  "actorId": {{createActor.response.body.$.id}},
+  "role": "Test Role"
+}
+
+### Add same actor to same movie again
+# Expected: 409, "Actor {id} is already in movie 7."
+POST {{baseUrl}}/movies/7/actors
+Content-Type: application/json
+
+{
+  "actorId": {{createActor.response.body.$.id}},
+  "role": "Test Role"
+}
+
+### Add actor to movie that does not exist
+# Expected: 404, "Movie with id 9999 does not exist."
+POST {{baseUrl}}/movies/9999/actors
+Content-Type: application/json
+
+{
+  "actorId": 1,
+  "role": "Test Role"
+}
+
+### Add actor that does not exist to movie
+# Expected: 404, "Actor with id 9999 does not exist."
+POST {{baseUrl}}/movies/7/actors
+Content-Type: application/json
+
+{
+  "actorId": 9999,
+  "role": "Test Role"
+}
+
 ### ---------- Reviews ----------
 
 ### Get reviews for a movie
