@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using MovieData;
+using MovieCore.DomainContracts;
 using MovieCore.DTOs;
 using MovieCore.Entities;
 
@@ -10,41 +9,40 @@ namespace MovieApi.Controllers;
 [ApiController]
 public class ReviewsController : ControllerBase
 {
-    private readonly MovieContext _context;
+    private readonly IUnitOfWork _unitOfWork;
 
-    public ReviewsController(MovieContext context)
+    public ReviewsController(IUnitOfWork unitOfWork)
     {
-        _context = context;
+        _unitOfWork = unitOfWork;
     }
 
     // GET: api/movies/{movieId}/reviews
     [HttpGet("movies/{movieId}/reviews")]
     public async Task<ActionResult<IEnumerable<ReviewDto>>> GetReviewsForMovie(int movieId)
     {
-        if (!await _context.Movies.AnyAsync(m => m.Id == movieId))
+        if (!await _unitOfWork.Movies.AnyAsync(movieId))
         {
             return NotFound($"Movie with id {movieId} does not exist.");
         }
 
-        var reviews = await _context.Reviews
-            .Where(r => r.MovieId == movieId)
-            .Select(r => new ReviewDto
-            {
-                Id = r.Id,
-                ReviewerName = r.ReviewerName,
-                Comment = r.Comment,
-                Rating = r.Rating
-            })
-            .ToListAsync();
+        var reviews = await _unitOfWork.Reviews.GetByMovieIdAsync(movieId);
 
-        return Ok(reviews);
+        var dtos = reviews.Select(r => new ReviewDto
+        {
+            Id = r.Id,
+            ReviewerName = r.ReviewerName,
+            Comment = r.Comment,
+            Rating = r.Rating
+        });
+
+        return Ok(dtos);
     }
 
     // POST: api/movies/{movieId}/reviews
     [HttpPost("movies/{movieId}/reviews")]
     public async Task<ActionResult<ReviewDto>> PostReview(int movieId, ReviewCreateDto dto)
     {
-        if (!await _context.Movies.AnyAsync(m => m.Id == movieId))
+        if (!await _unitOfWork.Movies.AnyAsync(movieId))
         {
             return NotFound($"Movie with id {movieId} does not exist.");
         }
@@ -57,8 +55,8 @@ public class ReviewsController : ControllerBase
             MovieId = movieId
         };
 
-        _context.Reviews.Add(review);
-        await _context.SaveChangesAsync();
+        _unitOfWork.Reviews.Add(review);
+        await _unitOfWork.CompleteAsync();
 
         var result = new ReviewDto
         {
@@ -75,15 +73,15 @@ public class ReviewsController : ControllerBase
     [HttpDelete("reviews/{id}")]
     public async Task<IActionResult> DeleteReview(int id)
     {
-        var review = await _context.Reviews.FindAsync(id);
+        var review = await _unitOfWork.Reviews.GetAsync(id);
 
         if (review is null)
         {
             return NotFound();
         }
 
-        _context.Reviews.Remove(review);
-        await _context.SaveChangesAsync();
+        _unitOfWork.Reviews.Remove(review);
+        await _unitOfWork.CompleteAsync();
 
         return NoContent();
     }

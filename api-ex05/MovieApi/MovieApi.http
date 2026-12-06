@@ -69,6 +69,11 @@ Content-Type: application/json
   "genreId": 9999
 }
 
+### Get reviews for movie that does not exist
+# Expected: 404, "Movie with id 9999 does not exist."
+GET {{baseUrl}}/movies/9999/reviews
+Accept: application/json
+
 ### ---------- Actors ----------
 
 ### Get all actors

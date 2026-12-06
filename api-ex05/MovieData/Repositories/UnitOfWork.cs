@@ -7,14 +7,16 @@ public sealed class UnitOfWork : IUnitOfWork
     private readonly MovieContext _context;
     public IMovieRepository Movies { get; }
     public IGenreRepository Genres { get; }
+    public IReviewRepository Reviews { get; }
 
-    public UnitOfWork(MovieContext context) 
-    { 
+    public UnitOfWork(MovieContext context)
+    {
         _context = context;
         Movies = new MovieRepository(context);
         Genres = new GenreRepository(context);
+        Reviews = new ReviewRepository(context);
     }
-         
+
     public async Task CompleteAsync()
     {
         await _context.SaveChangesAsync();
