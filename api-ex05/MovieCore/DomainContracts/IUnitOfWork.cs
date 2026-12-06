@@ -6,6 +6,7 @@ public interface IUnitOfWork
     IGenreRepository Genres { get; }
     IReviewRepository Reviews { get; }
     IActorRepository Actors { get; }
+    IReportRepository Reports { get; }
 
     Task CompleteAsync();
 }

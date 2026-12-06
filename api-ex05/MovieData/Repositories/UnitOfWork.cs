@@ -9,6 +9,7 @@ public sealed class UnitOfWork : IUnitOfWork
     public IGenreRepository Genres { get; }
     public IReviewRepository Reviews { get; }
     public IActorRepository Actors { get; }
+    public IReportRepository Reports { get; }
 
     public UnitOfWork(MovieContext context)
     {
@@ -17,6 +18,7 @@ public sealed class UnitOfWork : IUnitOfWork
         Genres = new GenreRepository(context);
         Reviews = new ReviewRepository(context);
         Actors = new ActorRepository(context);
+        Reports = new ReportRepository(context);
     }
 
     public async Task CompleteAsync()
