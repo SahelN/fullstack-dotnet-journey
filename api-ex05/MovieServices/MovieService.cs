@@ -1,0 +1,109 @@
+﻿using MovieContracts;
+using MovieCore.DomainContracts;
+using MovieCore.DTOs;
+using MovieCore.Entities;
+
+namespace MovieServices;
+
+public sealed class MovieService(IUnitOfWork unitOfWork) : IMovieService
+{
+    public async Task<IEnumerable<MovieDto>> GetAllAsync(string? genre, int? year, string? actor)
+    {
+        var movies = await unitOfWork.Movies.GetAllAsync(genre, year, actor);
+        return movies.Select(ToDto);
+    }
+
+    public async Task<MovieDto?> GetAsync(int id)
+    {
+        var movie = await unitOfWork.Movies.GetAsync(id);
+        return movie is null ? null : ToDto(movie);
+    }
+
+    public async Task<MovieDetailDto?> GetDetailsAsync(int id)
+    {
+        var movie = await unitOfWork.Movies.GetWithDetailsAsync(id);
+        if (movie is null) return null;
+
+        return new MovieDetailDto
+        {
+            Id = movie.Id,
+            Title = movie.Title,
+            Year = movie.Year,
+            Duration = movie.Duration,
+            Genre = movie.Genre?.Name,
+            Synopsis = movie.MovieDetails?.Synopsis,
+            Language = movie.MovieDetails?.Language,
+            Budget = movie.MovieDetails?.Budget,
+            Reviews = movie.Reviews
+                .Select(r => new ReviewDto
+                {
+                    Id = r.Id,
+                    ReviewerName = r.ReviewerName,
+                    Comment = r.Comment,
+                    Rating = r.Rating
+                })
+                .ToList(),
+            Actors = movie.MovieActors
+                .Select(ma => new MovieActorDto
+                {
+                    ActorId = ma.Actor.Id,
+                    Name = ma.Actor.Name,
+                    Role = ma.Role
+                })
+                .ToList()
+        };
+    }
+
+    public Task<bool> ExistsAsync(int id) => unitOfWork.Movies.AnyAsync(id);
+
+    public Task<bool> GenreExistsAsync(int genreId) => unitOfWork.Genres.AnyAsync(genreId);
+
+    public async Task<MovieDto> CreateAsync(MovieCreateDto dto)
+    {
+        var movie = new Movie
+        {
+            Title = dto.Title,
+            Year = dto.Year,
+            Duration = dto.Duration,
+            GenreId = dto.GenreId
+        };
+
+        unitOfWork.Movies.Add(movie);
+        await unitOfWork.CompleteAsync();
+
+        var created = await unitOfWork.Movies.GetAsync(movie.Id);
+        return ToDto(created!);
+    }
+
+    public async Task UpdateAsync(int id, MovieUpdateDto dto)
+    {
+        var movie = await unitOfWork.Movies.GetAsync(id);
+        if (movie is null) return;
+
+        movie.Title = dto.Title;
+        movie.Year = dto.Year;
+        movie.Duration = dto.Duration;
+        movie.GenreId = dto.GenreId;
+
+        await unitOfWork.CompleteAsync();
+    }
+
+    public async Task<bool> DeleteAsync(int id)
+    {
+        var movie = await unitOfWork.Movies.GetAsync(id);
+        if (movie is null) return false;
+
+        unitOfWork.Movies.Remove(movie);
+        await unitOfWork.CompleteAsync();
+        return true;
+    }
+
+    private static MovieDto ToDto(Movie movie) => new()
+    {
+        Id = movie.Id,
+        Title = movie.Title,
+        Year = movie.Year,
+        Duration = movie.Duration,
+        Genre = movie.Genre?.Name
+    };
+}
