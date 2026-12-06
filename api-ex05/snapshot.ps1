@@ -27,3 +27,16 @@ foreach ($key in $requests.Keys) {
 }
 
 Write-Host "Saved to $folder"
+
+if ($Name -eq "after") {
+    $before = Join-Path $PSScriptRoot "snapshots\before"
+    $after  = Join-Path $PSScriptRoot "snapshots\after"
+
+    git diff --no-index $before $after
+
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "No differences - safe to commit" -ForegroundColor Green
+    } else {
+        Write-Host "Differences found - check before commit" -ForegroundColor Red
+    }
+}
