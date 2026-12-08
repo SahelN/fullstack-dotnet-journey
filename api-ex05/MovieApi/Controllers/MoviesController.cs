@@ -47,6 +47,12 @@ public class MoviesController(IServiceManager serviceManager) : ControllerBase
                 detail: $"Genre with id {dto.GenreId} does not exist. A movie must belong to an existing genre.",
                 statusCode: StatusCodes.Status400BadRequest);
 
+        if (await serviceManager.MovieService.TitleExistsAsync(dto.Title, id))
+            return Problem(
+                title: "Title already exists",
+                detail: $"A movie with the title '{dto.Title}' already exists.",
+                statusCode: StatusCodes.Status409Conflict);
+
         await serviceManager.MovieService.UpdateAsync(id, dto);
         return NoContent();
     }
@@ -60,6 +66,12 @@ public class MoviesController(IServiceManager serviceManager) : ControllerBase
                 title: "Genre not found",
                 detail: $"Genre with id {dto.GenreId} does not exist. A movie must belong to an existing genre.",
                 statusCode: StatusCodes.Status400BadRequest);
+
+        if (await serviceManager.MovieService.TitleExistsAsync(dto.Title))
+            return Problem(
+                title: "Title already exists",
+                detail: $"A movie with the title '{dto.Title}' already exists.",
+                statusCode: StatusCodes.Status409Conflict);
 
         var created = await serviceManager.MovieService.CreateAsync(dto);
         return CreatedAtAction(nameof(GetMovie), new { id = created.Id }, created);

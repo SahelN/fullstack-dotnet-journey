@@ -56,6 +56,12 @@ public sealed class MovieRepository(MovieContext context) : IMovieRepository
         return await context.Movies.AnyAsync(m => m.Id == id);
     }
 
+    public async Task<bool> TitleExistsAsync(string title, int? excludeMovieId = null)
+    {
+        return await context.Movies.AnyAsync(m =>
+            m.Title == title &&
+            (excludeMovieId == null || m.Id != excludeMovieId));
+    }
     public void Add(Movie movie) => context.Movies.Add(movie);
 
     public void Update(Movie movie) => context.Movies.Update(movie);

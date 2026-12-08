@@ -59,6 +59,9 @@ public sealed class MovieService(IUnitOfWork unitOfWork) : IMovieService
 
     public Task<bool> GenreExistsAsync(int genreId) => unitOfWork.Genres.AnyAsync(genreId);
 
+    public Task<bool> TitleExistsAsync(string title, int? excludeMovieId = null)
+        => unitOfWork.Movies.TitleExistsAsync(title, excludeMovieId);
+
     public async Task<MovieDto> CreateAsync(MovieCreateDto dto)
     {
         var movie = new Movie

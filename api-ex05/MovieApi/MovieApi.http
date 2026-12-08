@@ -236,3 +236,39 @@ POST {{baseUrl}}/movies/{{createDoc.response.body.$.id}}/actors/11
 ### Add same actor twice
 # Expected: 409 ProblemDetails "Actor already in movie"
 POST {{baseUrl}}/movies/{{createDoc.response.body.$.id}}/actors/1
+
+### Create movie with existing title
+# Expected: 409 ProblemDetails "Title already exists"
+POST {{baseUrl}}/movies
+Content-Type: application/json
+
+{
+  "title": "Pulp Fiction",
+  "year": 2020,
+  "duration": 120,
+  "genreId": 1
+}
+
+### Update movie keeping its own title
+# Expected: 204 (its own title is not a conflict)
+PUT {{baseUrl}}/movies/1
+Content-Type: application/json
+
+{
+  "title": "Reservoir Dogs",
+  "year": 1992,
+  "duration": 99,
+  "genreId": 1
+}
+
+### Update movie to another movie's title
+# Expected: 409 ProblemDetails "Title already exists"
+PUT {{baseUrl}}/movies/1
+Content-Type: application/json
+
+{
+  "title": "Pulp Fiction",
+  "year": 1992,
+  "duration": 99,
+  "genreId": 1
+}
