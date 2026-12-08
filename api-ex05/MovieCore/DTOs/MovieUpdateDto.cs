@@ -14,5 +14,6 @@ public record MovieUpdateDto
     [Range(1, 600)]
     public int Duration { get; init; }
 
+    [Required]
     public int? GenreId { get; init; }
 }

@@ -41,9 +41,11 @@ public class MoviesController(IServiceManager serviceManager) : ControllerBase
         if (!await serviceManager.MovieService.ExistsAsync(id))
             return NotFound();
 
-        if (dto.GenreId is not null &&
-            !await serviceManager.MovieService.GenreExistsAsync(dto.GenreId.Value))
-            return BadRequest($"Genre with id {dto.GenreId} does not exist.");
+        if (!await serviceManager.MovieService.GenreExistsAsync(dto.GenreId!.Value))
+            return Problem(
+                title: "Genre not found",
+                detail: $"Genre with id {dto.GenreId} does not exist. A movie must belong to an existing genre.",
+                statusCode: StatusCodes.Status400BadRequest);
 
         await serviceManager.MovieService.UpdateAsync(id, dto);
         return NoContent();
@@ -53,9 +55,11 @@ public class MoviesController(IServiceManager serviceManager) : ControllerBase
     [HttpPost]
     public async Task<ActionResult<MovieDto>> PostMovie(MovieCreateDto dto)
     {
-        if (dto.GenreId is not null &&
-            !await serviceManager.MovieService.GenreExistsAsync(dto.GenreId.Value))
-            return BadRequest($"Genre with id {dto.GenreId} does not exist.");
+        if (!await serviceManager.MovieService.GenreExistsAsync(dto.GenreId!.Value))
+            return Problem(
+                title: "Genre not found",
+                detail: $"Genre with id {dto.GenreId} does not exist. A movie must belong to an existing genre.",
+                statusCode: StatusCodes.Status400BadRequest);
 
         var created = await serviceManager.MovieService.CreateAsync(dto);
         return CreatedAtAction(nameof(GetMovie), new { id = created.Id }, created);

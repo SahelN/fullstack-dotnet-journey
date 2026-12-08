@@ -38,7 +38,7 @@ namespace MovieData.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Actors", (string)null);
+                    b.ToTable("Actors");
                 });
 
             modelBuilder.Entity("MovieCore.Entities.Country", b =>
@@ -56,7 +56,7 @@ namespace MovieData.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Countries", (string)null);
+                    b.ToTable("Countries");
                 });
 
             modelBuilder.Entity("MovieCore.Entities.Director", b =>
@@ -74,7 +74,7 @@ namespace MovieData.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Directors", (string)null);
+                    b.ToTable("Directors");
                 });
 
             modelBuilder.Entity("MovieCore.Entities.Genre", b =>
@@ -91,7 +91,7 @@ namespace MovieData.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Genres", (string)null);
+                    b.ToTable("Genres");
                 });
 
             modelBuilder.Entity("MovieCore.Entities.Movie", b =>
@@ -111,7 +111,7 @@ namespace MovieData.Migrations
                     b.Property<int>("Duration")
                         .HasColumnType("int");
 
-                    b.Property<int?>("GenreId")
+                    b.Property<int>("GenreId")
                         .HasColumnType("int");
 
                     b.Property<string>("Title")
@@ -129,7 +129,7 @@ namespace MovieData.Migrations
 
                     b.HasIndex("GenreId");
 
-                    b.ToTable("Movies", (string)null);
+                    b.ToTable("Movies");
                 });
 
             modelBuilder.Entity("MovieCore.Entities.MovieActor", b =>
@@ -149,7 +149,7 @@ namespace MovieData.Migrations
 
                     b.HasIndex("ActorId");
 
-                    b.ToTable("MovieActors", (string)null);
+                    b.ToTable("MovieActors");
                 });
 
             modelBuilder.Entity("MovieCore.Entities.MovieDetails", b =>
@@ -180,7 +180,7 @@ namespace MovieData.Migrations
                     b.HasIndex("MovieId")
                         .IsUnique();
 
-                    b.ToTable("MovieDetails", (string)null);
+                    b.ToTable("MovieDetails");
                 });
 
             modelBuilder.Entity("MovieCore.Entities.Review", b =>
@@ -209,7 +209,7 @@ namespace MovieData.Migrations
 
                     b.HasIndex("MovieId");
 
-                    b.ToTable("Reviews", (string)null);
+                    b.ToTable("Reviews");
                 });
 
             modelBuilder.Entity("MovieCore.Entities.Movie", b =>
@@ -226,7 +226,9 @@ namespace MovieData.Migrations
 
                     b.HasOne("MovieCore.Entities.Genre", "Genre")
                         .WithMany("Movies")
-                        .HasForeignKey("GenreId");
+                        .HasForeignKey("GenreId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Country");
 

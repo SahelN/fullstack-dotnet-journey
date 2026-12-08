@@ -61,5 +61,12 @@ public class MovieContext(DbContextOptions<MovieContext> options) : DbContext(op
         modelBuilder.Entity<MovieDetails>()
             .Property(md => md.Budget)
             .HasPrecision(18,2);
+
+        // Movie M:1 Genre (required). Restrict: a genre that is used cannot be deleted.
+        modelBuilder.Entity<Movie>()
+            .HasOne(m => m.Genre)
+            .WithMany(g => g.Movies)
+            .HasForeignKey(m => m.GenreId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

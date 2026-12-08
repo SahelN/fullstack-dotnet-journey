@@ -15,8 +15,10 @@ public static class DbSeeder
         var actors = CreateActors();
         var movies = CreateMovies(genres, actors);
 
-        // EF follows the navigation properties and saves Genre, Actor,
-        // MovieDetails, Review and ActorMovie automatically
+        // Add all genres explicitly, so genres without movies (e.g. Documentary) are saved too.
+        // EF follows the movies' navigation properties and saves Actor, MovieDetails,
+        // Review and MovieActor automatically.
+        context.Genres.AddRange(genres.Values);
         context.Movies.AddRange(movies);
         await context.SaveChangesAsync();
     }
@@ -27,7 +29,9 @@ public static class DbSeeder
         ["Comedy"] = new Genre { Name = "Comedy" },
         ["Sci-Fi"] = new Genre { Name = "Sci-Fi" },
         ["Western"] = new Genre { Name = "Western" },
-        ["Action"] = new Genre { Name = "Action" }
+        ["Action"] = new Genre { Name = "Action" },
+        ["Documentary"] = new Genre { Name = "Documentary" },
+        ["Drama"] = new Genre { Name = "Drama" }
     };
 
     private static Dictionary<string, Actor> CreateActors() => new()

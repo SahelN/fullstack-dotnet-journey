@@ -58,7 +58,7 @@ Content-Type: application/json
 }
 
 ### Create movie with genre that does not exist
-# Expected: 400, "Genre with id 9999 does not exist."
+# Expected: 400 ProblemDetails, title "Genre not found", detail "Genre with id 9999 does not exist..."
 POST {{baseUrl}}/movies
 Content-Type: application/json
 
@@ -68,6 +68,22 @@ Content-Type: application/json
   "duration": 120,
   "genreId": 9999
 }
+
+### Create movie without genre
+# Expected: 400 ValidationProblemDetails, errors.GenreId "The GenreId field is required."
+POST {{baseUrl}}/movies
+Content-Type: application/json
+
+{
+  "title": "Movie Without Genre",
+  "year": 2020,
+  "duration": 120
+}
+
+### Get popular genres (Documentary seeded)
+# Expected: 200, 7 genres, Documentary 0 and Drama 0
+GET {{baseUrl}}/reports/genres/popular
+Accept: application/json
 
 ### Get reviews for movie that does not exist
 # Expected: 404, "Movie with id 9999 does not exist."

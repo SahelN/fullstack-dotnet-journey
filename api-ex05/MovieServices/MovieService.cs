@@ -66,7 +66,7 @@ public sealed class MovieService(IUnitOfWork unitOfWork) : IMovieService
             Title = dto.Title,
             Year = dto.Year,
             Duration = dto.Duration,
-            GenreId = dto.GenreId
+            GenreId = dto.GenreId!.Value
         };
 
         unitOfWork.Movies.Add(movie);
@@ -84,7 +84,7 @@ public sealed class MovieService(IUnitOfWork unitOfWork) : IMovieService
         movie.Title = dto.Title;
         movie.Year = dto.Year;
         movie.Duration = dto.Duration;
-        movie.GenreId = dto.GenreId;
+        movie.GenreId = dto.GenreId!.Value;
 
         await unitOfWork.CompleteAsync();
     }
