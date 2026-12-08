@@ -91,6 +91,7 @@ public sealed class ReportRepository(MovieContext context) : IReportRepository
                 MovieCount = g.Movies.Count
             })
             .OrderByDescending(g => g.MovieCount)
+            .ThenBy(g => g.Genre)
             .ToListAsync();
     }
 }
