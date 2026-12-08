@@ -198,3 +198,16 @@ Accept: application/json
 # Expected: 200, data 1 review (Anna Berg), meta totalItems 2, totalPages 2, pageSize 1
 GET {{baseUrl}}/movies/1/reviews?pageSize=1
 Accept: application/json
+
+### ---------- Business rules ----------
+
+### Add review to old movie (run until limit is reached)
+# Expected: 201 three times (reviews 3, 4, 5), then 400 "Review limit reached"
+POST {{baseUrl}}/movies/1/reviews
+Content-Type: application/json
+
+{
+  "reviewerName": "Rule Tester",
+  "comment": "Testing the review limit.",
+  "rating": 4
+}

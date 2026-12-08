@@ -29,6 +29,11 @@ public sealed class ReviewRepository(MovieContext context) : IReviewRepository
             .FirstOrDefaultAsync(r => r.Id == id);
     }
 
+    public async Task<int> CountByMovieIdAsync(int movieId)
+    {
+        return await context.Reviews.CountAsync(r => r.MovieId == movieId);
+    }
+
     public void Add(Review review) => context.Reviews.Add(review);
 
     public void Remove(Review review) => context.Reviews.Remove(review);

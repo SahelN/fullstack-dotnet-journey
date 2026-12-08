@@ -27,6 +27,12 @@ public class ReviewsController(IServiceManager serviceManager) : ControllerBase
     [HttpPost("movies/{movieId}/reviews")]
     public async Task<ActionResult<ReviewDto>> PostReview(int movieId, ReviewCreateDto dto)
     {
+        if (await serviceManager.ReviewService.HasReachedReviewLimitAsync(movieId))
+            return Problem(
+                title: "Review limit reached",
+                detail: $"Movie with id {movieId} has reached its maximum number of reviews. Movies older than 20 years can have at most 5 reviews, other movies at most 10.",
+                statusCode: StatusCodes.Status400BadRequest);
+
         var created = await serviceManager.ReviewService.CreateAsync(movieId, dto);
 
         if (created is null)
