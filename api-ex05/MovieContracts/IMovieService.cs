@@ -1,10 +1,11 @@
 ﻿using MovieCore.DTOs;
+using MovieCore.Paging;
 
 namespace MovieContracts;
 
 public interface IMovieService
 {
-    Task<IEnumerable<MovieDto>> GetAllAsync(string? genre, int? year, string? actor);
+    Task<PagedResult<MovieDto>> GetAllAsync(MovieQueryParameters parameters);
     Task<MovieDto?> GetAsync(int id);
     Task<MovieDetailDto?> GetDetailsAsync(int id);
     Task<bool> ExistsAsync(int id);

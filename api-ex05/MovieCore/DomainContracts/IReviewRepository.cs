@@ -1,10 +1,11 @@
 ﻿using MovieCore.Entities;
+using MovieCore.Paging;
 
 namespace MovieCore.DomainContracts;
 
 public interface IReviewRepository
 {
-    Task<IEnumerable<Review>> GetByMovieIdAsync(int movieId);
+    Task<PagedResult<Review>> GetByMovieIdAsync(int movieId, PagingParameters parameters);
     Task<Review?> GetAsync(int id);
     void Add(Review review);
     void Remove(Review review);

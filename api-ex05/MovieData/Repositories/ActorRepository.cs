@@ -1,14 +1,24 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MovieCore.DomainContracts;
 using MovieCore.Entities;
+using MovieCore.Paging;
 
 namespace MovieData.Repositories;
 
 public sealed class ActorRepository(MovieContext context) : IActorRepository
 {
-    public async Task<IEnumerable<Actor>> GetAllAsync()
+    public async Task<PagedResult<Actor>> GetAllAsync(PagingParameters parameters)
     {
-        return await context.Actors.ToListAsync();
+        var totalItems = await context.Actors.CountAsync();
+
+        var items = await context.Actors
+            .OrderBy(a => a.Id)
+            .Skip((parameters.Page - 1) * parameters.PageSize)
+            .Take(parameters.PageSize)
+            .ToListAsync();
+
+        return new PagedResult<Actor>(items,
+            new PaginationMetadata(totalItems, parameters.Page, parameters.PageSize));
     }
 
     public async Task<Actor?> GetAsync(int id)

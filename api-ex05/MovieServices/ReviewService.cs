@@ -2,17 +2,18 @@
 using MovieCore.DomainContracts;
 using MovieCore.DTOs;
 using MovieCore.Entities;
+using MovieCore.Paging;
 
 namespace MovieServices;
 
 public sealed class ReviewService(IUnitOfWork unitOfWork) : IReviewService
 {
-    public async Task<IEnumerable<ReviewDto>?> GetByMovieIdAsync(int movieId)
+    public async Task<PagedResult<ReviewDto>?> GetByMovieIdAsync(int movieId, PagingParameters parameters)
     {
         if (!await unitOfWork.Movies.AnyAsync(movieId)) return null;
 
-        var reviews = await unitOfWork.Reviews.GetByMovieIdAsync(movieId);
-        return reviews.Select(ToDto);
+        var paged = await unitOfWork.Reviews.GetByMovieIdAsync(movieId, parameters);
+        return new PagedResult<ReviewDto>(paged.Data.Select(ToDto), paged.Meta);
     }
 
     public async Task<ReviewDto?> CreateAsync(int movieId, ReviewCreateDto dto)

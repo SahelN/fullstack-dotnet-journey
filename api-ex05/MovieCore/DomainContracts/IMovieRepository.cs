@@ -1,10 +1,11 @@
 ﻿using MovieCore.Entities;
+using MovieCore.Paging;
 
 namespace MovieCore.DomainContracts;
 
 public interface IMovieRepository
 {
-    Task<IEnumerable<Movie>> GetAllAsync(string? genre, int? year, string? actor);
+    Task<PagedResult<Movie>> GetAllAsync(MovieQueryParameters parameters);
     Task<Movie?> GetAsync(int id);
     Task<Movie?> GetWithDetailsAsync(int id);
     Task<bool> AnyAsync(int id);

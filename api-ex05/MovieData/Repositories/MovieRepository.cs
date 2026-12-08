@@ -1,26 +1,36 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MovieCore.DomainContracts;
 using MovieCore.Entities;
+using MovieCore.Paging;
 
 namespace MovieData.Repositories;
 
 public sealed class MovieRepository(MovieContext context) : IMovieRepository
 {
-    public async Task<IEnumerable<Movie>> GetAllAsync(string? genre, int? year, string? actor)
+    public async Task<PagedResult<Movie>> GetAllAsync(MovieQueryParameters parameters)
     {
         IQueryable<Movie> query = context.Movies
             .Include(m => m.Genre);
 
-        if (!string.IsNullOrWhiteSpace(genre))
-            query = query.Where(m => m.Genre != null && m.Genre.Name == genre);
+        if (!string.IsNullOrWhiteSpace(parameters.Genre))
+            query = query.Where(m => m.Genre != null && m.Genre.Name == parameters.Genre);
 
-        if (year is not null)
-            query = query.Where(m => m.Year == year);
+        if (parameters.Year is not null)
+            query = query.Where(m => m.Year == parameters.Year);
 
-        if (!string.IsNullOrWhiteSpace(actor))
-            query = query.Where(m => m.MovieActors.Any(ma => ma.Actor.Name == actor));
+        if (!string.IsNullOrWhiteSpace(parameters.Actor))
+            query = query.Where(m => m.MovieActors.Any(ma => ma.Actor.Name == parameters.Actor));
 
-        return await query.ToListAsync();
+        var totalItems = await query.CountAsync();
+
+        var items = await query
+            .OrderBy(m => m.Id)
+            .Skip((parameters.Page - 1) * parameters.PageSize)
+            .Take(parameters.PageSize)
+            .ToListAsync();
+
+        return new PagedResult<Movie>(items,
+            new PaginationMetadata(totalItems, parameters.Page, parameters.PageSize));
     }
 
     public async Task<Movie?> GetAsync(int id)

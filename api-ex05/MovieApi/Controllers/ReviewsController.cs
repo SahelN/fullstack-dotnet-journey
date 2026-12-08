@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MovieContracts;
 using MovieCore.DTOs;
+using MovieCore.Paging;
 
 namespace MovieApi.Controllers;
 
@@ -10,9 +11,11 @@ public class ReviewsController(IServiceManager serviceManager) : ControllerBase
 {
     // GET: api/movies/{movieId}/reviews
     [HttpGet("movies/{movieId}/reviews")]
-    public async Task<ActionResult<IEnumerable<ReviewDto>>> GetReviewsForMovie(int movieId)
+    public async Task<ActionResult<PagedResult<ReviewDto>>> GetReviewsForMovie(
+        int movieId,
+        [FromQuery] PagingParameters parameters)
     {
-        var reviews = await serviceManager.ReviewService.GetByMovieIdAsync(movieId);
+        var reviews = await serviceManager.ReviewService.GetByMovieIdAsync(movieId, parameters);
 
         if (reviews is null)
             return NotFound($"Movie with id {movieId} does not exist.");

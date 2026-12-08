@@ -3,7 +3,7 @@
 ### ---------- Movies ----------
 
 ### Get all movies
-# Expected: 200, list of seeded movies with genre name, 7 movies (id 1-7)
+# Expected: 200, data 7 movies, meta totalItems 7, totalPages 1
 GET {{baseUrl}}/movies
 Accept: application/json
 
@@ -77,7 +77,7 @@ Accept: application/json
 ### ---------- Actors ----------
 
 ### Get all actors
-# Expected: 200, list of 16 actors
+# Expected: 200, data 10 actors (page 1), meta totalItems 16, totalPages 2
 GET {{baseUrl}}/actors
 Accept: application/json
 
@@ -135,7 +135,7 @@ Content-Type: application/json
 ### ---------- Reviews ----------
 
 ### Get reviews for a movie
-# Expected: 200, 2 reviews, first by Anna Berg, rating 5
+# Expected: 200, data 2 reviews, first by Anna Berg, meta totalItems 2
 GET {{baseUrl}}/movies/1/reviews
 Accept: application/json
 
@@ -144,4 +144,41 @@ Accept: application/json
 ### Get popular genres
 # Expected: 200, Crime 2, Sci-Fi 2, Comedy 1, Action 1, Western 1
 GET {{baseUrl}}/reports/genres/popular
+Accept: application/json
+
+### ---------- Paging ----------
+
+### Movies default paging
+# Expected: 200, data 7 movies, meta totalItems 7, currentPage 1, totalPages 1, pageSize 10
+GET {{baseUrl}}/movies
+Accept: application/json
+
+### Movies page 2 with pageSize 5
+# Expected: 200, data 2 movies (id 6-7), meta totalItems 7, currentPage 2, totalPages 2, pageSize 5
+GET {{baseUrl}}/movies?page=2&pageSize=5
+Accept: application/json
+
+### Movies pageSize over max
+# Expected: 200, meta pageSize 100 (not 110)
+GET {{baseUrl}}/movies?pageSize=110
+Accept: application/json
+
+### Movies paging with filter
+# Expected: 200, data 2 Crime movies, meta totalItems 2
+GET {{baseUrl}}/movies?genre=Crime&pageSize=5
+Accept: application/json
+
+### Actors default paging
+# Expected: 200, data 10 actors, meta totalItems 16, totalPages 2
+GET {{baseUrl}}/actors
+Accept: application/json
+
+### Actors page 2
+# Expected: 200, data 6 actors, meta currentPage 2
+GET {{baseUrl}}/actors?page=2
+Accept: application/json
+
+### Reviews paging
+# Expected: 200, data 1 review (Anna Berg), meta totalItems 2, totalPages 2, pageSize 1
+GET {{baseUrl}}/movies/1/reviews?pageSize=1
 Accept: application/json

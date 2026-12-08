@@ -2,15 +2,16 @@
 using MovieCore.DomainContracts;
 using MovieCore.DTOs;
 using MovieCore.Entities;
+using MovieCore.Paging;
 
 namespace MovieServices;
 
 public sealed class ActorService(IUnitOfWork unitOfWork) : IActorService
 {
-    public async Task<IEnumerable<ActorDto>> GetAllAsync()
+    public async Task<PagedResult<ActorDto>> GetAllAsync(PagingParameters parameters)
     {
-        var actors = await unitOfWork.Actors.GetAllAsync();
-        return actors.Select(ToDto);
+        var paged = await unitOfWork.Actors.GetAllAsync(parameters);
+        return new PagedResult<ActorDto>(paged.Data.Select(ToDto), paged.Meta);
     }
 
     public async Task<ActorDto?> GetAsync(int id)
