@@ -31,6 +31,11 @@ public sealed class ActorRepository(MovieContext context) : IActorRepository
         return await context.MovieActors.AnyAsync(m => m.MovieId == movieId && m.ActorId == actorId);
     }
 
+    public async Task<int> CountByMovieIdAsync(int movieId)
+    {
+        return await context.MovieActors.CountAsync(ma => ma.MovieId == movieId);
+    }
+
     public void Add(Actor actor) => context.Actors.Add(actor);
 
     public void AddToMovie(MovieActor movieActor) => context.MovieActors.Add(movieActor);

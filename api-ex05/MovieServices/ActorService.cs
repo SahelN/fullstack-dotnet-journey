@@ -8,6 +8,8 @@ namespace MovieServices;
 
 public sealed class ActorService(IUnitOfWork unitOfWork) : IActorService
 {
+    private const string DocumentaryGenre = "Documentary";
+    private const int MaxActorsForDocumentary = 10;
     public async Task<PagedResult<ActorDto>> GetAllAsync(PagingParameters parameters)
     {
         var paged = await unitOfWork.Actors.GetAllAsync(parameters);
@@ -53,6 +55,17 @@ public sealed class ActorService(IUnitOfWork unitOfWork) : IActorService
 
     public Task<bool> IsInMovieAsync(int movieId, int actorId)
         => unitOfWork.Actors.IsInMovieAsync(movieId, actorId);
+
+    public async Task<bool> HasReachedActorLimitAsync(int movieId)
+    {
+        var movie = await unitOfWork.Movies.GetAsync(movieId);
+        if (movie is null) return false;
+
+        if (movie.Genre.Name != DocumentaryGenre) return false;
+
+        var actorCount = await unitOfWork.Actors.CountByMovieIdAsync(movieId);
+        return actorCount >= MaxActorsForDocumentary;
+    }
 
     public async Task<MovieActorDto> AddToMovieAsync(int movieId, int actorId, string role)
     {

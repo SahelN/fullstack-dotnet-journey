@@ -53,7 +53,16 @@ public class ActorsController(IServiceManager serviceManager) : ControllerBase
             return NotFound($"Actor with id {actorId} does not exist.");
 
         if (await serviceManager.ActorService.IsInMovieAsync(movieId, actorId))
-            return Conflict($"Actor {actorId} is already in movie {movieId}.");
+            return Problem(
+                title: "Actor already in movie",
+                detail: $"Actor {actorId} is already in movie {movieId}.",
+                statusCode: StatusCodes.Status409Conflict);
+
+        if (await serviceManager.ActorService.HasReachedActorLimitAsync(movieId))
+            return Problem(
+                title: "Actor limit reached",
+                detail: $"Movie with id {movieId} is a documentary and can have at most 10 actors.",
+                statusCode: StatusCodes.Status400BadRequest);
 
         await serviceManager.ActorService.AddToMovieAsync(movieId, actorId, string.Empty);
         return NoContent();
@@ -72,7 +81,16 @@ public class ActorsController(IServiceManager serviceManager) : ControllerBase
             return NotFound($"Actor with id {actorId} does not exist.");
 
         if (await serviceManager.ActorService.IsInMovieAsync(movieId, actorId))
-            return Conflict($"Actor {actorId} is already in movie {movieId}.");
+            return Problem(
+                title: "Actor already in movie",
+                detail: $"Actor {actorId} is already in movie {movieId}.",
+                statusCode: StatusCodes.Status409Conflict);
+
+        if (await serviceManager.ActorService.HasReachedActorLimitAsync(movieId))
+            return Problem(
+                title: "Actor limit reached",
+                detail: $"Movie with id {movieId} is a documentary and can have at most 10 actors.",
+                statusCode: StatusCodes.Status400BadRequest);
 
         var result = await serviceManager.ActorService.AddToMovieAsync(movieId, actorId, dto.Role);
         return Created($"/api/movies/{movieId}/details", result);

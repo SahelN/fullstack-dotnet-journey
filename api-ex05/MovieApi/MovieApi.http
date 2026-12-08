@@ -211,3 +211,28 @@ Content-Type: application/json
   "comment": "Testing the review limit.",
   "rating": 4
 }
+
+### Create documentary for actor limit test
+# Expected: 201
+# @name createDoc
+POST {{baseUrl}}/movies
+Content-Type: application/json
+
+{
+  "title": "Actor Limit Documentary",
+  "year": 2024,
+  "duration": 90,
+  "genreId": 6
+}
+
+### Add actors 1-10 to documentary (run with actorId 1, 2, ... 10)
+# Expected: 204 for each of the first 10
+POST {{baseUrl}}/movies/{{createDoc.response.body.$.id}}/actors/1
+
+### Add actor 11 to documentary
+# Expected: 400 ProblemDetails "Actor limit reached"
+POST {{baseUrl}}/movies/{{createDoc.response.body.$.id}}/actors/11
+
+### Add same actor twice
+# Expected: 409 ProblemDetails "Actor already in movie"
+POST {{baseUrl}}/movies/{{createDoc.response.body.$.id}}/actors/1
