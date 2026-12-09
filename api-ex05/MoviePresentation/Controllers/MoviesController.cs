@@ -4,7 +4,7 @@ using MovieContracts;
 using MovieCore.DTOs;
 using MovieCore.Paging;
 
-namespace MovieApi.Controllers;
+namespace MoviePresentation.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]

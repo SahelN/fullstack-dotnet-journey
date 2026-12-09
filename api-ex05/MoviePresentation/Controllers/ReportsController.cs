@@ -2,7 +2,7 @@
 using MovieContracts;
 using MovieCore.DTOs;
 
-namespace MovieApi.Controllers;
+namespace MoviePresentation.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]

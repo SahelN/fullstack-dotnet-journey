@@ -2,6 +2,7 @@
   <Project Path="../MovieContracts/MovieContracts.csproj" Id="d3bcf329-a2ec-4a8f-82af-18da6a0740a7" />
   <Project Path="../MovieCore/MovieCore.csproj" Id="958c43ee-f683-4d2c-b164-24fb5792423e" />
   <Project Path="../MovieData/MovieData.csproj" Id="0a893cbf-1822-4588-9257-4edcdc7a4de8" />
+  <Project Path="../MoviePresentation/MoviePresentation.csproj" Id="5fa9a612-9ffc-44bf-94d0-4b4fbb1bfb66" />
   <Project Path="../MovieServices/MovieServices.csproj" Id="b4982e85-07b0-408a-a8d6-93f457b2eb6f" />
   <Project Path="MovieApi.csproj" />
 </Solution>
