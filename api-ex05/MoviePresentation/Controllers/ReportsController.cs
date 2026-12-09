@@ -22,10 +22,7 @@ public class ReportsController(IServiceManager serviceManager) : ControllerBase
 
     [HttpGet("movies/with-most-reviews")]
     public async Task<ActionResult<MovieRatingDto>> GetMovieWithMostReviews()
-    {
-        var result = await serviceManager.ReportService.GetMovieWithMostReviewsAsync();
-        return result is null ? NotFound("No movies with reviews found.") : Ok(result);
-    }
+        => Ok(await serviceManager.ReportService.GetMovieWithMostReviewsAsync());
 
     [HttpGet("genres/popular")]
     public async Task<ActionResult<IEnumerable<GenreMovieCountDto>>> GetPopularGenres()

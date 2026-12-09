@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using MovieApi.Extensions;
+using MovieApi.Middleware;
 using MovieContracts;
 using MovieCore.DomainContracts;
 using MovieData;
@@ -21,12 +22,18 @@ namespace MovieApi
 
             // Add services to the container.
 
-            builder.Services.AddControllers()
+            builder.Services.AddControllers(options => options.ReturnHttpNotAcceptable = true)
                 .AddApplicationPart(typeof(MoviePresentation.AssemblyReference).Assembly);
+
+            builder.Services.AddProblemDetails();
+            builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
 
             var app = builder.Build();
+
+            app.UseExceptionHandler();
+            app.UseStatusCodePages();
 
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())

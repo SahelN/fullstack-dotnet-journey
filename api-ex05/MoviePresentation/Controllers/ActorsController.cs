@@ -13,18 +13,12 @@ public class ActorsController(IServiceManager serviceManager) : ControllerBase
     [HttpGet("actors")]
     public async Task<ActionResult<PagedResult<ActorDto>>> GetActors(
         [FromQuery] PagingParameters parameters)
-    {
-        var actors = await serviceManager.ActorService.GetAllAsync(parameters);
-        return Ok(actors);
-    }
+        => Ok(await serviceManager.ActorService.GetAllAsync(parameters));
 
     // GET: api/actors/{id}
     [HttpGet("actors/{id}")]
     public async Task<ActionResult<ActorDto>> GetActor(int id)
-    {
-        var actor = await serviceManager.ActorService.GetAsync(id);
-        return actor is null ? NotFound() : Ok(actor);
-    }
+        => Ok(await serviceManager.ActorService.GetAsync(id));
 
     // POST: api/actors
     [HttpPost("actors")]
@@ -38,32 +32,14 @@ public class ActorsController(IServiceManager serviceManager) : ControllerBase
     [HttpPut("actors/{id}")]
     public async Task<IActionResult> PutActor(int id, ActorUpdateDto dto)
     {
-        var updated = await serviceManager.ActorService.UpdateAsync(id, dto);
-        return updated ? NoContent() : NotFound();
+        await serviceManager.ActorService.UpdateAsync(id, dto);
+        return NoContent();
     }
 
     // POST: api/movies/{movieId}/actors/{actorId}
     [HttpPost("movies/{movieId}/actors/{actorId}")]
     public async Task<IActionResult> AddActorToMovie(int movieId, int actorId)
     {
-        if (!await serviceManager.MovieService.ExistsAsync(movieId))
-            return NotFound($"Movie with id {movieId} does not exist.");
-
-        if (!await serviceManager.ActorService.ExistsAsync(actorId))
-            return NotFound($"Actor with id {actorId} does not exist.");
-
-        if (await serviceManager.ActorService.IsInMovieAsync(movieId, actorId))
-            return Problem(
-                title: "Actor already in movie",
-                detail: $"Actor {actorId} is already in movie {movieId}.",
-                statusCode: StatusCodes.Status409Conflict);
-
-        if (await serviceManager.ActorService.HasReachedActorLimitAsync(movieId))
-            return Problem(
-                title: "Actor limit reached",
-                detail: $"Movie with id {movieId} is a documentary and can have at most 10 actors.",
-                statusCode: StatusCodes.Status400BadRequest);
-
         await serviceManager.ActorService.AddToMovieAsync(movieId, actorId, string.Empty);
         return NoContent();
     }
@@ -72,27 +48,7 @@ public class ActorsController(IServiceManager serviceManager) : ControllerBase
     [HttpPost("movies/{movieId}/actors")]
     public async Task<ActionResult<MovieActorDto>> AddActorToMovieWithRole(int movieId, MovieActorCreateDto dto)
     {
-        var actorId = dto.ActorId!.Value;
-
-        if (!await serviceManager.MovieService.ExistsAsync(movieId))
-            return NotFound($"Movie with id {movieId} does not exist.");
-
-        if (!await serviceManager.ActorService.ExistsAsync(actorId))
-            return NotFound($"Actor with id {actorId} does not exist.");
-
-        if (await serviceManager.ActorService.IsInMovieAsync(movieId, actorId))
-            return Problem(
-                title: "Actor already in movie",
-                detail: $"Actor {actorId} is already in movie {movieId}.",
-                statusCode: StatusCodes.Status409Conflict);
-
-        if (await serviceManager.ActorService.HasReachedActorLimitAsync(movieId))
-            return Problem(
-                title: "Actor limit reached",
-                detail: $"Movie with id {movieId} is a documentary and can have at most 10 actors.",
-                statusCode: StatusCodes.Status400BadRequest);
-
-        var result = await serviceManager.ActorService.AddToMovieAsync(movieId, actorId, dto.Role);
+        var result = await serviceManager.ActorService.AddToMovieAsync(movieId, dto.ActorId!.Value, dto.Role);  
         return Created($"/api/movies/{movieId}/details", result);
     }
 }

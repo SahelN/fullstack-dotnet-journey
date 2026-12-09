@@ -2,6 +2,7 @@
 using MovieCore.DomainContracts;
 using MovieCore.DTOs;
 using MovieCore.Entities;
+using MovieCore.Exceptions;
 using MovieCore.Paging;
 
 namespace MovieServices;
@@ -10,21 +11,17 @@ public sealed class ActorService(IUnitOfWork unitOfWork) : IActorService
 {
     private const string DocumentaryGenre = "Documentary";
     private const int MaxActorsForDocumentary = 10;
+
     public async Task<PagedResult<ActorDto>> GetAllAsync(PagingParameters parameters)
     {
         var paged = await unitOfWork.Actors.GetAllAsync(parameters);
         return new PagedResult<ActorDto>(paged.Data.Select(ToDto), paged.Meta);
     }
 
-    public async Task<ActorDto?> GetAsync(int id)
+    public async Task<ActorDto> GetAsync(int id)
     {
-        var actor = await unitOfWork.Actors.GetAsync(id);
-        return actor is null ? null : ToDto(actor);
-    }
-
-    public async Task<bool> ExistsAsync(int id)
-    {
-        return await unitOfWork.Actors.GetAsync(id) is not null;
+        var actor = await GetActorOrThrowAsync(id);
+        return ToDto(actor);
     }
 
     public async Task<ActorDto> CreateAsync(ActorCreateDto dto)
@@ -41,35 +38,25 @@ public sealed class ActorService(IUnitOfWork unitOfWork) : IActorService
         return ToDto(actor);
     }
 
-    public async Task<bool> UpdateAsync(int id, ActorUpdateDto dto)
+    public async Task UpdateAsync(int id, ActorUpdateDto dto)
     {
-        var actor = await unitOfWork.Actors.GetAsync(id);
-        if (actor is null) return false;
+        var actor = await GetActorOrThrowAsync(id);
 
         actor.Name = dto.Name;
         actor.BirthYear = dto.BirthYear;
 
         await unitOfWork.CompleteAsync();
-        return true;
-    }
-
-    public Task<bool> IsInMovieAsync(int movieId, int actorId)
-        => unitOfWork.Actors.IsInMovieAsync(movieId, actorId);
-
-    public async Task<bool> HasReachedActorLimitAsync(int movieId)
-    {
-        var movie = await unitOfWork.Movies.GetAsync(movieId);
-        if (movie is null) return false;
-
-        if (movie.Genre.Name != DocumentaryGenre) return false;
-
-        var actorCount = await unitOfWork.Actors.CountByMovieIdAsync(movieId);
-        return actorCount >= MaxActorsForDocumentary;
     }
 
     public async Task<MovieActorDto> AddToMovieAsync(int movieId, int actorId, string role)
     {
-        var actor = await unitOfWork.Actors.GetAsync(actorId);
+        var movie = await unitOfWork.Movies.GetAsync(movieId)
+            ?? throw new MovieNotFoundException(movieId);
+
+        var actor = await GetActorOrThrowAsync(actorId);
+
+        await EnsureActorNotInMovieAsync(movieId, actorId);
+        await EnsureActorLimitNotReachedAsync(movie);
 
         var movieActor = new MovieActor
         {
@@ -84,9 +71,31 @@ public sealed class ActorService(IUnitOfWork unitOfWork) : IActorService
         return new MovieActorDto
         {
             ActorId = actorId,
-            Name = actor!.Name,
+            Name = actor.Name,
             Role = role
         };
+    }
+
+    private async Task<Actor> GetActorOrThrowAsync(int id)
+        => await unitOfWork.Actors.GetAsync(id) ?? throw new ActorNotFoundException(id);
+
+    private async Task EnsureActorNotInMovieAsync(int movieId, int actorId)
+    {
+        if (await unitOfWork.Actors.IsInMovieAsync(movieId, actorId))
+            throw new ConflictException(
+                "Actor already in movie",
+                $"Actor {actorId} is already in movie {movieId}.");
+    }
+
+    private async Task EnsureActorLimitNotReachedAsync(Movie movie)
+    {
+        if (movie.Genre.Name != DocumentaryGenre) return;
+
+        var actorCount = await unitOfWork.Actors.CountByMovieIdAsync(movie.Id);
+        if (actorCount >= MaxActorsForDocumentary)
+            throw new BadRequestException(
+                "Actor limit reached",
+                $"Movie with id {movie.Id} is a documentary and can have at most {MaxActorsForDocumentary} actors.");
     }
 
     private static ActorDto ToDto(Actor actor) => new()

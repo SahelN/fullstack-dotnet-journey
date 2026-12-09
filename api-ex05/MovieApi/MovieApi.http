@@ -312,3 +312,29 @@ Content-Type: application/json-patch+json
 [
   { "op": "replace", "path": "/title", "value": "Nothing" }
 ]
+
+### ---------- Error handling ----------
+
+### Movie not found
+# Expected: 404 ProblemDetails, title "Movie not found", detail "Movie with id 9999 does not exist."
+GET {{baseUrl}}/movies/9999
+Accept: application/json
+
+### Actor not found
+# Expected: 404 ProblemDetails, title "Actor not found"
+GET {{baseUrl}}/actors/9999
+Accept: application/json
+
+### Delete review that does not exist
+# Expected: 404 ProblemDetails, title "Review not found"
+DELETE {{baseUrl}}/reviews/9999
+
+### Reviews for movie that does not exist
+# Expected: 404 ProblemDetails, title "Movie not found"
+GET {{baseUrl}}/movies/9999/reviews
+Accept: application/json
+
+### Not acceptable format
+# Expected: 406 ProblemDetails
+GET {{baseUrl}}/movies
+Accept: application/xml

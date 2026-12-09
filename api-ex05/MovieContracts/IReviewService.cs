@@ -5,8 +5,7 @@ namespace MovieContracts;
 
 public interface IReviewService
 {
-    Task<PagedResult<ReviewDto>?> GetByMovieIdAsync(int movieId, PagingParameters parameters);
-    Task<bool> HasReachedReviewLimitAsync(int movieId);
-    Task<ReviewDto?> CreateAsync(int movieId, ReviewCreateDto dto);
-    Task<bool> DeleteAsync(int id);
+    Task<PagedResult<ReviewDto>> GetByMovieIdAsync(int movieId, PagingParameters parameters);
+    Task<ReviewDto> CreateAsync(int movieId, ReviewCreateDto dto);
+    Task DeleteAsync(int id);
 }

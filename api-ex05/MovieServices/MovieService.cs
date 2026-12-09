@@ -2,6 +2,7 @@
 using MovieCore.DomainContracts;
 using MovieCore.DTOs;
 using MovieCore.Entities;
+using MovieCore.Exceptions;
 using MovieCore.Paging;
 
 namespace MovieServices;
@@ -10,22 +11,26 @@ public sealed class MovieService(IUnitOfWork unitOfWork) : IMovieService
 {
     private const string DocumentaryGenre = "Documentary";
     private const decimal MaxDocumentaryBudget = 1_000_000m;
+    
     public async Task<PagedResult<MovieDto>> GetAllAsync(MovieQueryParameters parameters)
     {
         var paged = await unitOfWork.Movies.GetAllAsync(parameters);
         return new PagedResult<MovieDto>(paged.Data.Select(ToDto), paged.Meta);
     }
 
-    public async Task<MovieDto?> GetAsync(int id)
+    public async Task<MovieDto> GetAsync(int id)
     {
-        var movie = await unitOfWork.Movies.GetAsync(id);
-        return movie is null ? null : ToDto(movie);
+        var movie = await unitOfWork.Movies.GetAsync(id)
+            ?? throw new MovieNotFoundException(id);
+
+        return ToDto(movie);
     }
 
-    public async Task<MovieDetailDto?> GetDetailsAsync(int id)
+    public async Task<MovieDetailDto> GetDetailsAsync(int id)
     {
-        var movie = await unitOfWork.Movies.GetWithDetailsAsync(id);
-        if (movie is null) return null;
+        var movie = await unitOfWork.Movies.GetWithDetailsAsync(id)
+            ?? throw new MovieNotFoundException(id);
+
 
         return new MovieDetailDto
         {
@@ -57,15 +62,11 @@ public sealed class MovieService(IUnitOfWork unitOfWork) : IMovieService
         };
     }
 
-    public Task<bool> ExistsAsync(int id) => unitOfWork.Movies.AnyAsync(id);
-
-    public Task<bool> GenreExistsAsync(int genreId) => unitOfWork.Genres.AnyAsync(genreId);
-
-    public Task<bool> TitleExistsAsync(string title, int? excludeMovieId = null)
-        => unitOfWork.Movies.TitleExistsAsync(title, excludeMovieId);
-
     public async Task<MovieDto> CreateAsync(MovieCreateDto dto)
     {
+        await EnsureGenreExistsAsync(dto.GenreId!.Value);
+        await EnsureTitleIsUniqueAsync(dto.Title);
+
         var movie = new Movie
         {
             Title = dto.Title,
@@ -83,8 +84,11 @@ public sealed class MovieService(IUnitOfWork unitOfWork) : IMovieService
 
     public async Task UpdateAsync(int id, MovieUpdateDto dto)
     {
-        var movie = await unitOfWork.Movies.GetAsync(id);
-        if (movie is null) return;
+        var movie = await unitOfWork.Movies.GetAsync(id)
+            ?? throw new MovieNotFoundException(id);
+
+        await EnsureGenreExistsAsync(dto.GenreId!.Value);
+        await EnsureTitleIsUniqueAsync(dto.Title, id);
 
         movie.Title = dto.Title;
         movie.Year = dto.Year;
@@ -94,20 +98,19 @@ public sealed class MovieService(IUnitOfWork unitOfWork) : IMovieService
         await unitOfWork.CompleteAsync();
     }
 
-    public async Task<bool> DeleteAsync(int id)
+    public async Task DeleteAsync(int id)
     {
-        var movie = await unitOfWork.Movies.GetAsync(id);
-        if (movie is null) return false;
+        var movie = await unitOfWork.Movies.GetAsync(id)
+            ?? throw new MovieNotFoundException(id);
 
         unitOfWork.Movies.Remove(movie);
         await unitOfWork.CompleteAsync();
-        return true;
     }
 
-    public async Task<MoviePatchDto?> GetForPatchAsync(int id)
+    public async Task<MoviePatchDto> GetForPatchAsync(int id)
     {
-        var movie = await unitOfWork.Movies.GetWithDetailsAsync(id);
-        if (movie is null) return null;
+        var movie = await unitOfWork.Movies.GetWithDetailsAsync(id)
+            ?? throw new MovieNotFoundException(id);
 
         return new MoviePatchDto
         {
@@ -121,18 +124,14 @@ public sealed class MovieService(IUnitOfWork unitOfWork) : IMovieService
         };
     }
 
-    public async Task<bool> ExceedsDocumentaryBudgetAsync(int genreId, decimal? budget)
-    {
-        if (budget is null) return false;
-
-        var genre = await unitOfWork.Genres.GetAsync(genreId);
-        return genre?.Name == DocumentaryGenre && budget > MaxDocumentaryBudget;
-    }
-
     public async Task PatchAsync(int id, MoviePatchDto dto)
     {
-        var movie = await unitOfWork.Movies.GetWithDetailsAsync(id);
-        if (movie is null) return;
+        var movie = await unitOfWork.Movies.GetWithDetailsAsync(id)
+            ?? throw new MovieNotFoundException(id);
+
+        await EnsureGenreExistsAsync(dto.GenreId!.Value);
+        await EnsureTitleIsUniqueAsync(dto.Title, id);
+        await EnsureDocumentaryBudgetAsync(dto.GenreId!.Value, dto.Budget);
 
         movie.Title = dto.Title;
         movie.Year = dto.Year;
@@ -152,6 +151,33 @@ public sealed class MovieService(IUnitOfWork unitOfWork) : IMovieService
         }
 
         await unitOfWork.CompleteAsync();
+    }
+
+    private async Task EnsureGenreExistsAsync(int genreId)
+    {
+        if (!await unitOfWork.Genres.AnyAsync(genreId))
+            throw new BadRequestException(
+                "Genre not found",
+                $"Genre with id {genreId} does not exist. A movie must belong to an existing genre.");
+    }
+
+    private async Task EnsureTitleIsUniqueAsync(string title, int? excludeMovieId = null)
+    {
+        if (await unitOfWork.Movies.TitleExistsAsync(title, excludeMovieId))
+            throw new ConflictException(
+                "Title already exists",
+                $"A movie with the title '{title}' already exists.");
+    }
+
+    private async Task EnsureDocumentaryBudgetAsync(int genreId, decimal? budget)
+    {
+        if (budget is null) return;
+
+        var genre = await unitOfWork.Genres.GetAsync(genreId);
+        if (genre?.Name == DocumentaryGenre && budget > MaxDocumentaryBudget)
+            throw new BadRequestException(
+                "Documentary budget too high",
+                "A documentary can have a budget of at most 1 000 000.");
     }
 
     private static MovieDto ToDto(Movie movie) => new()
