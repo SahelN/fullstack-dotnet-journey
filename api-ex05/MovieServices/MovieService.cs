@@ -8,6 +8,8 @@ namespace MovieServices;
 
 public sealed class MovieService(IUnitOfWork unitOfWork) : IMovieService
 {
+    private const string DocumentaryGenre = "Documentary";
+    private const decimal MaxDocumentaryBudget = 1_000_000m;
     public async Task<PagedResult<MovieDto>> GetAllAsync(MovieQueryParameters parameters)
     {
         var paged = await unitOfWork.Movies.GetAllAsync(parameters);
@@ -100,6 +102,56 @@ public sealed class MovieService(IUnitOfWork unitOfWork) : IMovieService
         unitOfWork.Movies.Remove(movie);
         await unitOfWork.CompleteAsync();
         return true;
+    }
+
+    public async Task<MoviePatchDto?> GetForPatchAsync(int id)
+    {
+        var movie = await unitOfWork.Movies.GetWithDetailsAsync(id);
+        if (movie is null) return null;
+
+        return new MoviePatchDto
+        {
+            Title = movie.Title,
+            Year = movie.Year,
+            Duration = movie.Duration,
+            GenreId = movie.GenreId,
+            Synopsis = movie.MovieDetails?.Synopsis,
+            Language = movie.MovieDetails?.Language,
+            Budget = movie.MovieDetails?.Budget
+        };
+    }
+
+    public async Task<bool> ExceedsDocumentaryBudgetAsync(int genreId, decimal? budget)
+    {
+        if (budget is null) return false;
+
+        var genre = await unitOfWork.Genres.GetAsync(genreId);
+        return genre?.Name == DocumentaryGenre && budget > MaxDocumentaryBudget;
+    }
+
+    public async Task PatchAsync(int id, MoviePatchDto dto)
+    {
+        var movie = await unitOfWork.Movies.GetWithDetailsAsync(id);
+        if (movie is null) return;
+
+        movie.Title = dto.Title;
+        movie.Year = dto.Year;
+        movie.Duration = dto.Duration;
+        movie.GenreId = dto.GenreId!.Value;
+
+        var hasDetails = dto.Synopsis is not null || dto.Language is not null || dto.Budget is not null;
+
+        if (movie.MovieDetails is null && hasDetails)
+            movie.MovieDetails = new MovieDetails();
+
+        if (movie.MovieDetails is not null)
+        {
+            movie.MovieDetails.Synopsis = dto.Synopsis ?? string.Empty;
+            movie.MovieDetails.Language = dto.Language ?? string.Empty;
+            movie.MovieDetails.Budget = dto.Budget ?? 0;
+        }
+
+        await unitOfWork.CompleteAsync();
     }
 
     private static MovieDto ToDto(Movie movie) => new()

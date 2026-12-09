@@ -14,4 +14,7 @@ public interface IMovieService
     Task<MovieDto> CreateAsync(MovieCreateDto dto);
     Task UpdateAsync(int id, MovieUpdateDto dto);
     Task<bool> DeleteAsync(int id);
+    Task<MoviePatchDto?> GetForPatchAsync(int id);
+    Task<bool> ExceedsDocumentaryBudgetAsync(int genreId, decimal? budget);
+    Task PatchAsync(int id, MoviePatchDto dto);
 }

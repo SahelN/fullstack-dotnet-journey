@@ -272,3 +272,43 @@ Content-Type: application/json
   "duration": 99,
   "genreId": 1
 }
+
+### ---------- PATCH ----------
+
+### Patch title and budget (Movie + MovieDetails in one request)
+# Expected: 204, then GET details shows new title and budget 2000000
+PATCH {{baseUrl}}/movies/1
+Content-Type: application/json-patch+json
+
+[
+  { "op": "replace", "path": "/title", "value": "Reservoir Dogs (Patched)" },
+  { "op": "replace", "path": "/budget", "value": 2000000 }
+]
+
+### Patch negative budget
+# Expected: 400 ValidationProblemDetails, "Budget cannot be negative."
+PATCH {{baseUrl}}/movies/1
+Content-Type: application/json-patch+json
+
+[
+  { "op": "replace", "path": "/budget", "value": -5 }
+]
+
+### Patch to documentary with budget over 1 million
+# Expected: 400 ProblemDetails "Documentary budget too high"
+PATCH {{baseUrl}}/movies/1
+Content-Type: application/json-patch+json
+
+[
+  { "op": "replace", "path": "/genreId", "value": 6 },
+  { "op": "replace", "path": "/budget", "value": 2000000 }
+]
+
+### Patch movie that does not exist
+# Expected: 404
+PATCH {{baseUrl}}/movies/9999
+Content-Type: application/json-patch+json
+
+[
+  { "op": "replace", "path": "/title", "value": "Nothing" }
+]

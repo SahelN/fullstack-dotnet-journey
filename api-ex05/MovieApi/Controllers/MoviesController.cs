@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using Microsoft.AspNetCore.Mvc;
 using MovieContracts;
 using MovieCore.DTOs;
@@ -83,5 +84,41 @@ public class MoviesController(IServiceManager serviceManager) : ControllerBase
     {
         var deleted = await serviceManager.MovieService.DeleteAsync(id);
         return deleted ? NoContent() : NotFound();
+    }
+
+    // PATCH: api/movies/{id}
+    [HttpPatch("{id}")]
+    public async Task<IActionResult> PatchMovie(int id, JsonPatchDocument<MoviePatchDto> patchDocument)
+    {
+        var dto = await serviceManager.MovieService.GetForPatchAsync(id);
+        if (dto is null)
+            return NotFound();
+
+        patchDocument.ApplyTo(dto, error =>
+            ModelState.AddModelError(error.AffectedObject?.GetType().Name ?? "Patch", error.ErrorMessage));
+
+        if (!ModelState.IsValid || !TryValidateModel(dto))
+            return ValidationProblem(ModelState);
+
+        if (!await serviceManager.MovieService.GenreExistsAsync(dto.GenreId!.Value))
+            return Problem(
+                title: "Genre not found",
+                detail: $"Genre with id {dto.GenreId} does not exist. A movie must belong to an existing genre.",
+                statusCode: StatusCodes.Status400BadRequest);
+
+        if (await serviceManager.MovieService.TitleExistsAsync(dto.Title, id))
+            return Problem(
+                title: "Title already exists",
+                detail: $"A movie with the title '{dto.Title}' already exists.",
+                statusCode: StatusCodes.Status409Conflict);
+
+        if (await serviceManager.MovieService.ExceedsDocumentaryBudgetAsync(dto.GenreId!.Value, dto.Budget))
+            return Problem(
+                title: "Documentary budget too high",
+                detail: "A documentary can have a budget of at most 1 000 000.",
+                statusCode: StatusCodes.Status400BadRequest);
+
+        await serviceManager.MovieService.PatchAsync(id, dto);
+        return NoContent();
     }
 }
