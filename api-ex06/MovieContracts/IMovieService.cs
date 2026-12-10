@@ -6,6 +6,7 @@ namespace MovieContracts;
 public interface IMovieService
 {
     Task<PagedResult<MovieDto>> GetAllAsync(MovieQueryParameters parameters);
+    Task<IEnumerable<MovieDto>> GetListAsync(MovieFilterParameters filter);
     Task<MovieDto> GetAsync(int id);
     Task<MovieDetailDto> GetDetailsAsync(int id);
     Task<MovieDto> CreateAsync(MovieCreateDto dto);

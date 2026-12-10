@@ -13,9 +13,17 @@ namespace MoviePresentation.Controllers;
 [ApiVersion("2.0")]
 public class MoviesController(IServiceManager serviceManager) : ControllerBase
 {
-    // GET: api/movies
+    // GET: api/v1/movies
     [HttpGet]
-    public async Task<ActionResult<PagedResult<MovieDto>>> GetMovies(
+    [MapToApiVersion("1.0")]
+    public async Task<ActionResult<IEnumerable<MovieDto>>> GetMoviesV1(
+        [FromQuery] MovieFilterParameters filter)
+        => Ok(await serviceManager.MovieService.GetListAsync(filter));
+
+    // GET: api/v2/movies
+    [HttpGet]
+    [MapToApiVersion("2.0")]
+    public async Task<ActionResult<PagedResult<MovieDto>>> GetMoviesV2(
         [FromQuery] MovieQueryParameters parameters)
         => Ok(await serviceManager.MovieService.GetAllAsync(parameters));
 

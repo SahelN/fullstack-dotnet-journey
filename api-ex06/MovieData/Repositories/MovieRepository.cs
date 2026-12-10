@@ -9,17 +9,8 @@ public sealed class MovieRepository(MovieContext context) : IMovieRepository
 {
     public async Task<PagedResult<Movie>> GetAllAsync(MovieQueryParameters parameters)
     {
-        IQueryable<Movie> query = context.Movies
-            .Include(m => m.Genre);
-
-        if (!string.IsNullOrWhiteSpace(parameters.Genre))
-            query = query.Where(m => m.Genre != null && m.Genre.Name == parameters.Genre);
-
-        if (parameters.Year is not null)
-            query = query.Where(m => m.Year == parameters.Year);
-
-        if (!string.IsNullOrWhiteSpace(parameters.Actor))
-            query = query.Where(m => m.MovieActors.Any(ma => ma.Actor.Name == parameters.Actor));
+        var query = ApplyFilters(context.Movies.Include(m => m.Genre),
+            parameters.Genre, parameters.Year, parameters.Actor);
 
         var totalItems = await query.CountAsync();
 
@@ -31,6 +22,14 @@ public sealed class MovieRepository(MovieContext context) : IMovieRepository
 
         return new PagedResult<Movie>(items,
             new PaginationMetadata(totalItems, parameters.Page, parameters.PageSize));
+    }
+
+    public async Task<IEnumerable<Movie>> GetListAsync(MovieFilterParameters filter)
+    {
+        var query = ApplyFilters(context.Movies.Include(m => m.Genre),
+            filter.Genre, filter.Year, filter.Actor);
+
+        return await query.OrderBy(m => m.Id).ToListAsync();
     }
 
     public async Task<Movie?> GetAsync(int id)
@@ -67,4 +66,19 @@ public sealed class MovieRepository(MovieContext context) : IMovieRepository
     public void Update(Movie movie) => context.Movies.Update(movie);
 
     public void Remove(Movie movie) => context.Movies.Remove(movie);
+
+    private static IQueryable<Movie> ApplyFilters(
+        IQueryable<Movie> query, string? genre, int? year, string? actor)
+    {
+        if (!string.IsNullOrWhiteSpace(genre))
+            query = query.Where(m => m.Genre != null && m.Genre.Name == genre);
+
+        if (year is not null)
+            query = query.Where(m => m.Year == year);
+
+        if (!string.IsNullOrWhiteSpace(actor))
+            query = query.Where(m => m.MovieActors.Any(ma => ma.Actor.Name == actor));
+
+        return query;
+    }
 }

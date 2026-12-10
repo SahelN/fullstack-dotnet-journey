@@ -18,6 +18,12 @@ public sealed class MovieService(IUnitOfWork unitOfWork) : IMovieService
         return new PagedResult<MovieDto>(paged.Data.Select(ToDto), paged.Meta);
     }
 
+    public async Task<IEnumerable<MovieDto>> GetListAsync(MovieFilterParameters filter)
+    {
+        var movies = await unitOfWork.Movies.GetListAsync(filter);
+        return movies.Select(ToDto).ToList();
+    }
+
     public async Task<MovieDto> GetAsync(int id)
     {
         var movie = await unitOfWork.Movies.GetAsync(id)

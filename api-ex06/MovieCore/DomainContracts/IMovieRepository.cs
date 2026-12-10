@@ -6,6 +6,7 @@ namespace MovieCore.DomainContracts;
 public interface IMovieRepository
 {
     Task<PagedResult<Movie>> GetAllAsync(MovieQueryParameters parameters);
+    Task<IEnumerable<Movie>> GetListAsync(MovieFilterParameters filter);
     Task<Movie?> GetAsync(int id);
     Task<Movie?> GetWithDetailsAsync(int id);
     Task<bool> AnyAsync(int id);

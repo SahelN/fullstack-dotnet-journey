@@ -3,6 +3,7 @@ using MovieCore.DomainContracts;
 using MovieCore.DTOs;
 using MovieCore.Entities;
 using MovieCore.Exceptions;
+using MovieCore.Paging;
 using MovieServices;
 
 namespace MovieServices.Tests;
@@ -54,5 +55,25 @@ public class MovieServiceTests
 
         // Act + Assert
         await Assert.ThrowsAsync<MovieNotFoundException>(() => sut.GetAsync(9999));
+    }
+
+    [Fact]
+    public async Task GetListAsync_ReturnsAllMoviesAsDtos()
+    {
+        // Arrange
+        var list = new List<Movie>
+        {
+            new() { Id = 1, Title = "Movie A", Genre = new Genre { Name = "Drama" } },
+            new() { Id = 2, Title = "Movie B", Genre = new Genre { Name = "Crime" } }
+        };
+        movies.Setup(r => r.GetListAsync(It.IsAny<MovieFilterParameters>())).ReturnsAsync(list);
+
+        // Act
+        var result = (await sut.GetListAsync(new MovieFilterParameters())).ToList();
+
+        // Assert
+        Assert.Equal(2, result.Count);
+        Assert.Equal("Movie A", result[0].Title);
+        Assert.Equal("Crime", result[1].Genre);
     }
 }
