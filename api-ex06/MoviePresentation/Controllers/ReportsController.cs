@@ -1,11 +1,14 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Asp.Versioning;
+using Microsoft.AspNetCore.Mvc;
 using MovieContracts;
 using MovieCore.DTOs;
 
 namespace MoviePresentation.Controllers;
 
-[Route("api/[controller]")]
+[Route("api/v{version:apiVersion}/[controller]")]
 [ApiController]
+[ApiVersion("1.0")]
+[ApiVersion("2.0")]
 public class ReportsController(IServiceManager serviceManager) : ControllerBase
 {
     [HttpGet("movies/top5pergenre")]

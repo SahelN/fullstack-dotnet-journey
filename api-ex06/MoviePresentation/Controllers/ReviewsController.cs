@@ -1,12 +1,15 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Asp.Versioning;
+using Microsoft.AspNetCore.Mvc;
 using MovieContracts;
 using MovieCore.DTOs;
 using MovieCore.Paging;
 
 namespace MoviePresentation.Controllers;
 
-[Route("api")]
+[Route("api/v{version:apiVersion}")]
 [ApiController]
+[ApiVersion("1.0")]
+[ApiVersion("2.0")]
 public class ReviewsController(IServiceManager serviceManager) : ControllerBase
 {
     // GET: api/movies/{movieId}/reviews

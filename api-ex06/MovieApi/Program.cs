@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Microsoft.EntityFrameworkCore;
 using MovieApi.Extensions;
 using MovieApi.Middleware;
@@ -24,7 +25,14 @@ namespace MovieApi
 
             builder.Services.AddControllers(options => options.ReturnHttpNotAcceptable = true)
                 .AddApplicationPart(typeof(MoviePresentation.AssemblyReference).Assembly);
-
+            builder.Services.AddApiVersioning(options =>
+            {
+                options.DefaultApiVersion = new ApiVersion(1, 0);
+                options.AssumeDefaultVersionWhenUnspecified = true;
+                options.ReportApiVersions = true;
+            })
+            .AddMvc();
+            
             builder.Services.AddProblemDetails();
             builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

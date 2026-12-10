@@ -1,4 +1,4 @@
-@baseUrl = http://localhost:5132/api
+@baseUrl = http://localhost:5132/api/v1
 
 ### ---------- Movies ----------
 

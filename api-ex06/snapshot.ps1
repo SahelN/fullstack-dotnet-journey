@@ -6,7 +6,7 @@ param(
 
 Remove-TypeData System.Array -ErrorAction SilentlyContinue
 
-$base = "http://localhost:5132/api"
+$base = "http://localhost:5132/api/v1"
 $folder = Join-Path $PSScriptRoot "snapshots\$Name"
 New-Item -ItemType Directory -Path $folder -Force | Out-Null
 

@@ -1,3 +1,4 @@
+using Asp.Versioning;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using Microsoft.AspNetCore.Mvc;
 using MovieContracts;
@@ -6,8 +7,10 @@ using MovieCore.Paging;
 
 namespace MoviePresentation.Controllers;
 
-[Route("api/[controller]")]
+[Route("api/v{version:apiVersion}/[controller]")]
 [ApiController]
+[ApiVersion("1.0")]
+[ApiVersion("2.0")]
 public class MoviesController(IServiceManager serviceManager) : ControllerBase
 {
     // GET: api/movies
