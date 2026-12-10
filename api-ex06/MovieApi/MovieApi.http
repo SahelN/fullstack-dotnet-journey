@@ -1,0 +1,340 @@
+@baseUrl = http://localhost:5132/api
+
+### ---------- Movies ----------
+
+### Get all movies
+# Expected: 200, data 7 movies, meta totalItems 7, totalPages 1
+GET {{baseUrl}}/movies
+Accept: application/json
+
+### Get movies filtered by genre
+# Expected: 200, only Crime movies: Reservoir Dogs, Pulp Fiction
+GET {{baseUrl}}/movies?genre=Crime
+Accept: application/json
+
+### Get movie details (Include: genre, details, actors, reviews)
+# Expected: 200, Reservoir Dogs, genre Crime, language English, budget 1200000, 3 actors, 2 reviews
+GET {{baseUrl}}/movies/1/details
+Accept: application/json
+
+### Create a movie
+# Expected: 201, Location header, movie with new id (8 or higher), genre Crime
+# @name createMovie
+POST {{baseUrl}}/movies
+Content-Type: application/json
+
+{
+  "title": "Safety Net Test Movie",
+  "year": 2020,
+  "duration": 120,
+  "genreId": 1
+}
+
+### Get the created movie
+# Expected: 200, Safety Net Test Movie, year 2020, duration 120, genre Crime
+GET {{baseUrl}}/movies/{{createMovie.response.body.$.id}}
+Accept: application/json
+
+### Delete the created movie
+# Expected: 204, no body
+DELETE {{baseUrl}}/movies/{{createMovie.response.body.$.id}}
+
+### ---------- Error cases ----------
+
+### Get movie that does not exist
+# Expected: 404
+GET {{baseUrl}}/movies/9999
+Accept: application/json
+
+### Create movie without title
+# Expected: 400, validation error for Title
+POST {{baseUrl}}/movies
+Content-Type: application/json
+
+{
+  "year": 2020,
+  "duration": 120,
+  "genreId": 1
+}
+
+### Create movie with genre that does not exist
+# Expected: 400 ProblemDetails, title "Genre not found", detail "Genre with id 9999 does not exist..."
+POST {{baseUrl}}/movies
+Content-Type: application/json
+
+{
+  "title": "Movie With Bad Genre",
+  "year": 2020,
+  "duration": 120,
+  "genreId": 9999
+}
+
+### Create movie without genre
+# Expected: 400 ValidationProblemDetails, errors.GenreId "The GenreId field is required."
+POST {{baseUrl}}/movies
+Content-Type: application/json
+
+{
+  "title": "Movie Without Genre",
+  "year": 2020,
+  "duration": 120
+}
+
+### Get popular genres (Documentary seeded)
+# Expected: 200, 7 genres, Documentary 0 and Drama 0
+GET {{baseUrl}}/reports/genres/popular
+Accept: application/json
+
+### Get reviews for movie that does not exist
+# Expected: 404, "Movie with id 9999 does not exist."
+GET {{baseUrl}}/movies/9999/reviews
+Accept: application/json
+
+### ---------- Actors ----------
+
+### Get all actors
+# Expected: 200, data 10 actors (page 1), meta totalItems 16, totalPages 2
+GET {{baseUrl}}/actors
+Accept: application/json
+
+### Create an actor
+# Expected: 201, new actor with id (17 or higher)
+# @name createActor
+POST {{baseUrl}}/actors
+Content-Type: application/json
+
+{
+  "name": "Safety Net Test Actor",
+  "birthYear": 1980
+}
+
+### Add actor to movie with role (first time)
+# Expected: 201, actorId = new id, name Safety Net Test Actor, role Test Role
+POST {{baseUrl}}/movies/7/actors
+Content-Type: application/json
+
+{
+  "actorId": {{createActor.response.body.$.id}},
+  "role": "Test Role"
+}
+
+### Add same actor to same movie again
+# Expected: 409, "Actor {id} is already in movie 7."
+POST {{baseUrl}}/movies/7/actors
+Content-Type: application/json
+
+{
+  "actorId": {{createActor.response.body.$.id}},
+  "role": "Test Role"
+}
+
+### Add actor to movie that does not exist
+# Expected: 404, "Movie with id 9999 does not exist."
+POST {{baseUrl}}/movies/9999/actors
+Content-Type: application/json
+
+{
+  "actorId": 1,
+  "role": "Test Role"
+}
+
+### Add actor that does not exist to movie
+# Expected: 404, "Actor with id 9999 does not exist."
+POST {{baseUrl}}/movies/7/actors
+Content-Type: application/json
+
+{
+  "actorId": 9999,
+  "role": "Test Role"
+}
+
+### ---------- Reviews ----------
+
+### Get reviews for a movie
+# Expected: 200, data 2 reviews, first by Anna Berg, meta totalItems 2
+GET {{baseUrl}}/movies/1/reviews
+Accept: application/json
+
+### ---------- Reports ----------
+
+### Get popular genres
+# Expected: 200, Crime 2, Sci-Fi 2, Comedy 1, Action 1, Western 1
+GET {{baseUrl}}/reports/genres/popular
+Accept: application/json
+
+### ---------- Paging ----------
+
+### Movies default paging
+# Expected: 200, data 7 movies, meta totalItems 7, currentPage 1, totalPages 1, pageSize 10
+GET {{baseUrl}}/movies
+Accept: application/json
+
+### Movies page 2 with pageSize 5
+# Expected: 200, data 2 movies (id 6-7), meta totalItems 7, currentPage 2, totalPages 2, pageSize 5
+GET {{baseUrl}}/movies?page=2&pageSize=5
+Accept: application/json
+
+### Movies pageSize over max
+# Expected: 200, meta pageSize 100 (not 110)
+GET {{baseUrl}}/movies?pageSize=110
+Accept: application/json
+
+### Movies paging with filter
+# Expected: 200, data 2 Crime movies, meta totalItems 2
+GET {{baseUrl}}/movies?genre=Crime&pageSize=5
+Accept: application/json
+
+### Actors default paging
+# Expected: 200, data 10 actors, meta totalItems 16, totalPages 2
+GET {{baseUrl}}/actors
+Accept: application/json
+
+### Actors page 2
+# Expected: 200, data 6 actors, meta currentPage 2
+GET {{baseUrl}}/actors?page=2
+Accept: application/json
+
+### Reviews paging
+# Expected: 200, data 1 review (Anna Berg), meta totalItems 2, totalPages 2, pageSize 1
+GET {{baseUrl}}/movies/1/reviews?pageSize=1
+Accept: application/json
+
+### ---------- Business rules ----------
+
+### Add review to old movie (run until limit is reached)
+# Expected: 201 three times (reviews 3, 4, 5), then 400 "Review limit reached"
+POST {{baseUrl}}/movies/1/reviews
+Content-Type: application/json
+
+{
+  "reviewerName": "Rule Tester",
+  "comment": "Testing the review limit.",
+  "rating": 4
+}
+
+### Create documentary for actor limit test
+# Expected: 201
+# @name createDoc
+POST {{baseUrl}}/movies
+Content-Type: application/json
+
+{
+  "title": "Actor Limit Documentary",
+  "year": 2024,
+  "duration": 90,
+  "genreId": 6
+}
+
+### Add actors 1-10 to documentary (run with actorId 1, 2, ... 10)
+# Expected: 204 for each of the first 10
+POST {{baseUrl}}/movies/{{createDoc.response.body.$.id}}/actors/1
+
+### Add actor 11 to documentary
+# Expected: 400 ProblemDetails "Actor limit reached"
+POST {{baseUrl}}/movies/{{createDoc.response.body.$.id}}/actors/11
+
+### Add same actor twice
+# Expected: 409 ProblemDetails "Actor already in movie"
+POST {{baseUrl}}/movies/{{createDoc.response.body.$.id}}/actors/1
+
+### Create movie with existing title
+# Expected: 409 ProblemDetails "Title already exists"
+POST {{baseUrl}}/movies
+Content-Type: application/json
+
+{
+  "title": "Pulp Fiction",
+  "year": 2020,
+  "duration": 120,
+  "genreId": 1
+}
+
+### Update movie keeping its own title
+# Expected: 204 (its own title is not a conflict)
+PUT {{baseUrl}}/movies/1
+Content-Type: application/json
+
+{
+  "title": "Reservoir Dogs",
+  "year": 1992,
+  "duration": 99,
+  "genreId": 1
+}
+
+### Update movie to another movie's title
+# Expected: 409 ProblemDetails "Title already exists"
+PUT {{baseUrl}}/movies/1
+Content-Type: application/json
+
+{
+  "title": "Pulp Fiction",
+  "year": 1992,
+  "duration": 99,
+  "genreId": 1
+}
+
+### ---------- PATCH ----------
+
+### Patch title and budget (Movie + MovieDetails in one request)
+# Expected: 204, then GET details shows new title and budget 2000000
+PATCH {{baseUrl}}/movies/1
+Content-Type: application/json-patch+json
+
+[
+  { "op": "replace", "path": "/title", "value": "Reservoir Dogs (Patched)" },
+  { "op": "replace", "path": "/budget", "value": 2000000 }
+]
+
+### Patch negative budget
+# Expected: 400 ValidationProblemDetails, "Budget cannot be negative."
+PATCH {{baseUrl}}/movies/1
+Content-Type: application/json-patch+json
+
+[
+  { "op": "replace", "path": "/budget", "value": -5 }
+]
+
+### Patch to documentary with budget over 1 million
+# Expected: 400 ProblemDetails "Documentary budget too high"
+PATCH {{baseUrl}}/movies/1
+Content-Type: application/json-patch+json
+
+[
+  { "op": "replace", "path": "/genreId", "value": 6 },
+  { "op": "replace", "path": "/budget", "value": 2000000 }
+]
+
+### Patch movie that does not exist
+# Expected: 404
+PATCH {{baseUrl}}/movies/9999
+Content-Type: application/json-patch+json
+
+[
+  { "op": "replace", "path": "/title", "value": "Nothing" }
+]
+
+### ---------- Error handling ----------
+
+### Movie not found
+# Expected: 404 ProblemDetails, title "Movie not found", detail "Movie with id 9999 does not exist."
+GET {{baseUrl}}/movies/9999
+Accept: application/json
+
+### Actor not found
+# Expected: 404 ProblemDetails, title "Actor not found"
+GET {{baseUrl}}/actors/9999
+Accept: application/json
+
+### Delete review that does not exist
+# Expected: 404 ProblemDetails, title "Review not found"
+DELETE {{baseUrl}}/reviews/9999
+
+### Reviews for movie that does not exist
+# Expected: 404 ProblemDetails, title "Movie not found"
+GET {{baseUrl}}/movies/9999/reviews
+Accept: application/json
+
+### Not acceptable format
+# Expected: 406 ProblemDetails
+GET {{baseUrl}}/movies
+Accept: application/xml
