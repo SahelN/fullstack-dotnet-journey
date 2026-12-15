@@ -58,7 +58,7 @@ namespace MovieApi
                 });
 
                 // Read XML comments from the projects that contain controllers and DTOs
-                options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "MoviePresentation.xml"));
+                options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "MoviePresentation.xml"), includeControllerXmlComments: true);
                 options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "MovieCore.xml"));
             });
 

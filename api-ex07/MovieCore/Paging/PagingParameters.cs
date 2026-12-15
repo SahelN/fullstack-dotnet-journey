@@ -1,5 +1,8 @@
 ﻿namespace MovieCore.Paging;
 
+/// <summary>
+/// Page number and page size for paged endpoints.
+/// </summary>
 public class PagingParameters
 {
     private const int MaxPageSize = 100;
@@ -8,6 +11,9 @@ public class PagingParameters
     private int _page = 1;
     private int _pageSize = DefaultPageSize;
 
+    /// <summary>
+    /// Page number, starting at 1. Values below 1 are treated as 1.
+    /// </summary>
     public int Page
     {
         get => _page;
