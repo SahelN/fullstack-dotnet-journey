@@ -56,6 +56,10 @@ namespace MovieApi
                     Version = "v2",
                     Description = "Current version. GET /movies returns movies one page at a time, with data and paging metadata (meta). Use this version for new clients."
                 });
+
+                // Read XML comments from the projects that contain controllers and DTOs
+                options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "MoviePresentation.xml"));
+                options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "MovieCore.xml"));
             });
 
             var app = builder.Build();

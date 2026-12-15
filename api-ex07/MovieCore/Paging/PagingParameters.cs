@@ -14,6 +14,9 @@ public class PagingParameters
         set => _page = value < 1 ? 1 : value;
     }
 
+    /// <summary>
+    /// Number of items per page. Default is 10, maximum is 100.
+    /// </summary>
     public int PageSize
     {
         get => _pageSize;
