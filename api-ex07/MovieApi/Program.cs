@@ -1,5 +1,6 @@
 using Asp.Versioning;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 using MovieApi.Extensions;
 using MovieApi.Middleware;
 using MovieContracts;
@@ -31,12 +32,31 @@ namespace MovieApi
                 options.AssumeDefaultVersionWhenUnspecified = true;
                 options.ReportApiVersions = true;
             })
-            .AddMvc();
-            
+            .AddMvc()
+            .AddApiExplorer(options =>
+            {
+                options.GroupNameFormat = "'v'VVV";
+                options.SubstituteApiVersionInUrl = true;
+            });
+
             builder.Services.AddProblemDetails();
             builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-            // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-            builder.Services.AddOpenApi();
+            builder.Services.AddSwaggerGen(options =>
+            {
+                options.SwaggerDoc("v1", new OpenApiInfo
+                {
+                    Title = "Movie API",
+                    Version = "v1",
+                    Description = "Original version. GET /movies returns all movies as a plain list. Kept for existing clients."
+                });
+
+                options.SwaggerDoc("v2", new OpenApiInfo
+                {
+                    Title = "Movie API",
+                    Version = "v2",
+                    Description = "Current version. GET /movies returns movies one page at a time, with data and paging metadata (meta). Use this version for new clients."
+                });
+            });
 
             var app = builder.Build();
 
@@ -46,14 +66,19 @@ namespace MovieApi
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
-                app.MapOpenApi();
+                app.UseSwagger();
+                app.UseSwaggerUI(options =>
+                {
+                    options.SwaggerEndpoint("/swagger/v1/swagger.json", "Movie API v1");
+                    options.SwaggerEndpoint("/swagger/v2/swagger.json", "Movie API v2");
+                });
+
                 await app.SeedData();
             }
 
             app.UseHttpsRedirection();
 
             app.UseAuthorization();
-
 
             app.MapControllers();
 
