@@ -64,6 +64,8 @@ namespace MovieApi
 
             var app = builder.Build();
 
+            app.Logger.LogInformation("Running in environment: {EnvironmentName}", app.Environment.EnvironmentName);
+
             app.UseExceptionHandler();
             app.UseStatusCodePages();
 

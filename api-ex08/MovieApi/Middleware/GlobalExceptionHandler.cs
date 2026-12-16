@@ -21,6 +21,9 @@ public sealed class GlobalExceptionHandler(
 
         if (statusCode == StatusCodes.Status500InternalServerError)
             logger.LogError(exception, "Unhandled exception");
+        else
+            logger.LogWarning("Request {Path} failed with {StatusCode}: {Message}",
+                httpContext.Request.Path, statusCode, exception.Message);
 
         httpContext.Response.StatusCode = statusCode;
 

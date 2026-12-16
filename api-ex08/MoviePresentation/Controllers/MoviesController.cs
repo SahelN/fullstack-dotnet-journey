@@ -1,6 +1,7 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using MovieContracts;
 using MovieCore.DTOs;
 using MovieCore.Paging;
@@ -14,7 +15,7 @@ namespace MoviePresentation.Controllers;
 [ApiController]
 [ApiVersion("1.0")]
 [ApiVersion("2.0")]
-public class MoviesController(IServiceManager serviceManager) : ControllerBase
+public class MoviesController(IServiceManager serviceManager, ILogger<MoviesController> logger) : ControllerBase
 {
     /// <summary>
     /// Gets all movies as a plain list (v1).
@@ -29,7 +30,15 @@ public class MoviesController(IServiceManager serviceManager) : ControllerBase
     [MapToApiVersion("1.0")]
     public async Task<ActionResult<IEnumerable<MovieDto>>> GetMoviesV1(
         [FromQuery] MovieFilterParameters filter)
-        => Ok(await serviceManager.MovieService.GetListAsync(filter));
+    {
+        logger.LogDebug("Getting movies (v1) with filter Genre={Genre}, Year={Year}, Actor={Actor}",
+            filter.Genre, filter.Year, filter.Actor);
+
+        var movies = await serviceManager.MovieService.GetListAsync(filter);
+
+        logger.LogDebug("Found {MovieCount} movies (v1)", movies.Count());
+        return Ok(movies);
+    }
 
     /// <summary>
     /// Gets movies one page at a time (v2).
@@ -44,7 +53,16 @@ public class MoviesController(IServiceManager serviceManager) : ControllerBase
     [MapToApiVersion("2.0")]
     public async Task<ActionResult<PagedResult<MovieDto>>> GetMoviesV2(
         [FromQuery] MovieQueryParameters parameters)
-        => Ok(await serviceManager.MovieService.GetAllAsync(parameters));
+    {
+        logger.LogDebug("Getting movies (v2) page {Page} with page size {PageSize}, filter Genre={Genre}, Year={Year}, Actor={Actor}",
+            parameters.Page, parameters.PageSize, parameters.Genre, parameters.Year, parameters.Actor);
+
+        var movies = await serviceManager.MovieService.GetAllAsync(parameters);
+
+        logger.LogDebug("Returning page {CurrentPage} of {TotalPages} ({TotalItems} movies in total)",
+            movies.Meta.CurrentPage, movies.Meta.TotalPages, movies.Meta.TotalItems);
+        return Ok(movies);
+    }
 
     /// <summary>
     /// Gets a single movie by id.
@@ -54,7 +72,12 @@ public class MoviesController(IServiceManager serviceManager) : ControllerBase
     /// <returns>The movie.</returns>
     [HttpGet("{id}")]
     public async Task<ActionResult<MovieDto>> GetMovie(int id)
-        => Ok(await serviceManager.MovieService.GetAsync(id));
+    {
+        logger.LogDebug("Getting movie with id {MovieId}", id);
+
+        var movie = await serviceManager.MovieService.GetAsync(id);
+        return Ok(movie);
+    }
 
     /// <summary>
     /// Gets a movie with its details, reviews and actors.
@@ -64,7 +87,12 @@ public class MoviesController(IServiceManager serviceManager) : ControllerBase
     /// <returns>The movie with synopsis, language, budget, reviews and actors.</returns>
     [HttpGet("{id}/details")]
     public async Task<ActionResult<MovieDetailDto>> GetMovieDetails(int id)
-        => Ok(await serviceManager.MovieService.GetDetailsAsync(id));
+    {
+        logger.LogDebug("Getting details for movie with id {MovieId}", id);
+
+        var movie = await serviceManager.MovieService.GetDetailsAsync(id);
+        return Ok(movie);
+    }
 
     /// <summary>
     /// Updates all fields of a movie.
@@ -78,7 +106,11 @@ public class MoviesController(IServiceManager serviceManager) : ControllerBase
     [HttpPut("{id}")]
     public async Task<IActionResult> PutMovie(int id, MovieUpdateDto dto)
     {
+        logger.LogDebug("Updating movie with id {MovieId}", id);
+
         await serviceManager.MovieService.UpdateAsync(id, dto);
+
+        logger.LogInformation("Movie {MovieId} updated", id);
         return NoContent();
     }
 
@@ -94,7 +126,11 @@ public class MoviesController(IServiceManager serviceManager) : ControllerBase
     [HttpPost]
     public async Task<ActionResult<MovieDto>> PostMovie(MovieCreateDto dto)
     {
+        logger.LogDebug("Creating movie with title {Title}", dto.Title);
+
         var created = await serviceManager.MovieService.CreateAsync(dto);
+
+        logger.LogInformation("Movie {MovieId} created with title {Title}", created.Id, created.Title);
         return CreatedAtAction(nameof(GetMovie), new { id = created.Id }, created);
     }
 
@@ -106,7 +142,11 @@ public class MoviesController(IServiceManager serviceManager) : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteMovie(int id)
     {
+        logger.LogDebug("Deleting movie with id {MovieId}", id);
+
         await serviceManager.MovieService.DeleteAsync(id);
+
+        logger.LogInformation("Movie {MovieId} deleted", id);
         return NoContent();
     }
 
@@ -126,15 +166,23 @@ public class MoviesController(IServiceManager serviceManager) : ControllerBase
     [HttpPatch("{id}")]
     public async Task<IActionResult> PatchMovie(int id, JsonPatchDocument<MoviePatchDto> patchDocument)
     {
+        logger.LogDebug("Patching movie with id {MovieId} with {OperationCount} operations",
+            id, patchDocument.Operations.Count);
+
         var dto = await serviceManager.MovieService.GetForPatchAsync(id);
 
         patchDocument.ApplyTo(dto, error =>
             ModelState.AddModelError(error.AffectedObject?.GetType().Name ?? "Patch", error.ErrorMessage));
 
         if (!ModelState.IsValid || !TryValidateModel(dto))
+        {
+            logger.LogWarning("Patch for movie {MovieId} was rejected because the result is not valid", id);
             return ValidationProblem(ModelState);
+        }
 
         await serviceManager.MovieService.PatchAsync(id, dto);
+
+        logger.LogInformation("Movie {MovieId} patched", id);
         return NoContent();
     }
 }
