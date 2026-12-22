@@ -4,12 +4,6 @@
     margin-right: auto;
     background-color: lightgray;
 }
-.parking-spot {
-    background-color: aqua;
-    width: 150px;
-    height: 100px;
-    border: 2px dashed orange;
-}
 .garage-floor {
     display: flex;
     flex-wrap: wrap;
@@ -17,6 +11,15 @@
     justify-content: center;
     padding: 16px;
 }
+.parking-spot {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: aqua;
+    width: 150px;
+    height: 100px;
+    border: 2px dashed orange;
+}
 .car {
-
+    font-size: 40px;
 }
