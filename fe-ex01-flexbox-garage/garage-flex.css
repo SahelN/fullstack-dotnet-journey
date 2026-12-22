@@ -11,7 +11,8 @@
     border: 2px dashed orange;
 }
 .garage-floor {
-
+    display: flex;
+    flex-wrap: wrap;
 }
 .car {
 
