@@ -1,30 +1,74 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+.garage-container {
+  max-width: 800px;
+  margin: 32px auto;
+  padding: 24px;
+  background-color: #0f172a;
+  border-radius: 12px;
+}
+h1 {
+  margin: 0 0 20px;
+  color: #a855f7;
+  font-size: 24px;
+  text-align: center;
+}
 .grid-garage {
   display: grid;
   grid-template-columns: 1fr 2fr 1fr;
   grid-template-rows: repeat(3, 100px);
   gap: 16px;
+  padding: 16px;
+  background-color: #1e293b;
+  border: 2px solid #475569;
+  border-radius: 8px;
+}
+.parking-spot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #334155;
+  border: 2px solid #94a3b8;
+  border-radius: 6px;
+  font-size: 40px;
+  text-align: center;
 }
 .roadway {
   grid-column: 2;
   grid-row: 1/4;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  color: white;
+  font-weight: bold;
+  border-left: 4px dashed white;
+  border-right: 4px dashed white;
+  background-color: #0f172a;
 }
 .parking-spot.spot-1 {
   grid-column: 1;
   grid-row: 1;
 }
 .parking-spot.spot-2 {
-  grid-column: 1;
-  grid-row: 2;
+  grid-column: 3;
+  grid-row: 1;
 }
 .parking-spot.spot-3 {
   grid-column: 1;
-  grid-row: 3;
+  grid-row: 2;
 }
 .parking-spot.spot-4 {
-  grid-column: 3;
-  grid-row: 1;
+  grid-column: 1;
+  grid-row: 3;
 }
 .parking-spot.vip-limo {
   grid-column: 3;
   grid-row: 2 / span 2;
+  background-color: #3b0764;
+  border-color: #a855f7;
 }
