@@ -1,0 +1,30 @@
+.grid-garage {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  grid-template-rows: repeat(3, 100px);
+  gap: 16px;
+}
+.roadway {
+  grid-column: 2;
+  grid-row: 1/4;
+}
+.parking-spot.spot-1 {
+  grid-column: 1;
+  grid-row: 1;
+}
+.parking-spot.spot-2 {
+  grid-column: 1;
+  grid-row: 2;
+}
+.parking-spot.spot-3 {
+  grid-column: 1;
+  grid-row: 3;
+}
+.parking-spot.spot-4 {
+  grid-column: 3;
+  grid-row: 1;
+}
+.parking-spot.vip-limo {
+  grid-column: 3;
+  grid-row: 2 / span 2;
+}
