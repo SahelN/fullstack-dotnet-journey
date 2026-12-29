@@ -33,11 +33,17 @@ body {
   margin-bottom: 0.5rem;
 }
 
-/* LEDTRÅD TILL ELEVERNA: Kontrollera avståndet/klickytan här för Lighthouse! */
+.menu-links {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
 .menu-links a {
   color: #94a3b8;
   text-decoration: none;
   font-weight: bold;
+  padding: 0.5rem 1rem;
 }
 
 .menu-links a:hover {
@@ -74,8 +80,7 @@ body {
   padding: 1.5rem;
   border-radius: 8px;
 
-  /* LEDTRÅD TILL ELEVERNA: Kontrasten på denna text är alldeles för svag! */
-  color: #475569;
+  color: #cbd5e1;
   border: 1px solid #334155;
 }
 
@@ -111,6 +116,8 @@ body {
 /* ==========================================================================
    5. TILLGÄNGLIGHET (FOKUS)
    ========================================================================== */
-/* LEDTRÅD TILL ELEVERNA: Här saknas något kritiskt! 
-   När man tabbar med tangentbordet syns det inte var man är. 
-   De måste lägga till och styla :focus-visible här. */
+.spot:focus-visible,
+.menu-links a:focus-visible {
+  outline: 4px solid #38bdf8;
+  outline-offset: 4px;
+}
