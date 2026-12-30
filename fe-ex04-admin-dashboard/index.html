@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Adminpanel för SmartParkings garagepersonal."
+    />
+    <title>SmartParking Admin</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link href="style.css" rel="stylesheet" />
+  </head>
+  <body>
+    <header class="bg-dark text-white p-3">
+      <p class="fs-5 fw-bold mb-0">SmartParking Admin</p>
+    </header>
+    <div class="container-fluid">
+      <div class="row">
+        <nav
+          class="sidebar col-12 col-md-3 bg-light p-3"
+          aria-label="Huvudmeny"
+        >
+          <ul class="nav nav-pills flex-column">
+            <li class="nav-item">
+              <a class="nav-link active" aria-current="page" href="#"
+                >Översikt (Dashboard)</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link text-dark" href="#">Kameravyer</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link text-dark" href="#">Prisinställningar</a>
+            </li>
+          </ul>
+        </nav>
+
+        <main class="col-12 col-md-9 p-4">
+          <h1 class="h3">Garageplan A – Status</h1>
+          <div class="row g-3 mt-2">
+            <div class="col-12 col-md-4">
+              <div class="card h-100">
+                <div class="card-body">
+                  <h2 class="fs-6 text-secondary">Intäkter idag</h2>
+                  <p class="fs-4 fw-bold mb-0">4 500 kr</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+              <div class="card h-100">
+                <div class="card-body">
+                  <h2 class="fs-6 text-secondary">Aktuell beläggning</h2>
+                  <p class="fs-4 fw-bold mb-0">87%</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-4">
+              <div class="card h-100 border-danger">
+                <div class="card-body">
+                  <h2 class="fs-6 text-secondary">Felanmälda rutor</h2>
+                  <div
+                    class="d-flex justify-content-between align-items-center"
+                  >
+                    <p class="fs-4 fw-bold mb-0">1 st</p>
+                    <span class="badge text-bg-danger">Åtgärd krävs</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <footer class="bg-dark text-white text-center p-3">
+      <small>© 2026 SmartParking AB – Internkontroll</small>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
